@@ -168,6 +168,7 @@ class DemonstracaoSeeder extends Seeder
             'brinco' => $brinco, 'sexo' => $sexo, 'raca_id' => $this->racas[$slug] ?? null,
             'data_nascimento' => $nasc->toDateString(), 'nascimento_estimado' => $comprado,
             'origem' => 'nascido', 'lote_id' => $lote->id, 'pasto_id' => $pasto->id,
+            'brinco_cidasc' => mt_rand(0, 5) ? '42'.str_pad((string) mt_rand(1, 999999999), 9, '0', STR_PAD_LEFT) : null,
             'sisbov' => mt_rand(0, 3) ? '1054200'.str_pad((string) mt_rand(1, 99999999), 8, '0', STR_PAD_LEFT) : null,
             'data_entrada' => $entrada?->toDateString(),
         ], $extra));

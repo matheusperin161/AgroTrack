@@ -52,6 +52,7 @@ export default function AnimalShow({ animal: a, desempenho: d, alertas, sanidade
                         {a.nome && <span className="text-muted-foreground text-xl font-semibold">“{a.nome}”</span>}
                         <Selo tom={a.status === 'ativo' ? 'verde' : 'alerta'}>{a.status_rotulo}</Selo>
                     </div>
+                    {a.brinco_cidasc && <p className="text-mata font-semibold dark:text-capim">Brinco CIDASC {a.brinco_cidasc}</p>}
                     <p className="text-muted-foreground">{[a.sexo === 'M' ? 'Macho' : 'Fêmea', a.categoria_rotulo, a.raca?.nome ?? (a.raca_mae ? `${a.raca_mae} × ${a.raca_pai}` : null), idade(a.idade_meses)].filter(Boolean).join(' · ')}</p>
                 </div>
                 <div className="hidden gap-2 sm:flex">
@@ -104,7 +105,7 @@ export default function AnimalShow({ animal: a, desempenho: d, alertas, sanidade
                             )}
                             <dl className="cartao grid grid-cols-2 gap-x-4 gap-y-3 p-5 text-sm sm:text-base">
                                 {[
-                                    ['Lote', a.lote], ['Pasto', a.pasto], ['SISBOV', a.sisbov], ['Pelagem', a.pelagem], ['Origem', a.origem],
+                                    ['Brinco da fazenda', a.brinco], ['Brinco CIDASC', a.brinco_cidasc], ['Lote', a.lote], ['Pasto', a.pasto], ['SISBOV', a.sisbov], ['Pelagem', a.pelagem], ['Origem', a.origem],
                                     ['Comprado de', a.origem_contato], ['Entrada', a.data_entrada && data(a.data_entrada)], ['GTA entrada', a.gta_entrada],
                                     ['Castrado', a.sexo === 'M' ? (a.castrado ? 'Sim' : 'Não') : null], ['Saída', a.data_saida && data(a.data_saida)],
                                 ].filter(([, v]) => v).map(([k, v]) => (

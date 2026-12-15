@@ -67,6 +67,7 @@ export interface Paginado<T> {
 export interface AnimalLista {
     id: number;
     brinco: string;
+    brinco_cidasc: string | null;
     nome: string | null;
     sexo: 'M' | 'F';
     categoria: string | null;

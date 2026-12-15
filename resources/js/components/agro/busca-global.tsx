@@ -5,7 +5,7 @@ import { Camera, Search } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LeitorCodigo } from './leitor-codigo';
 
-type Resultado = { id: number; brinco: string; nome: string | null; sexo: string; categoria: string | null; raca: string | null; status: string };
+type Resultado = { id: number; brinco: string; brinco_cidasc: string | null; nome: string | null; sexo: string; categoria: string | null; raca: string | null; status: string };
 
 /** Busca pelo número do brinco, sempre visível no topo. Aceita digitação e câmera. */
 export function BuscaGlobal({ className }: { className?: string }) {
@@ -107,7 +107,7 @@ export function BuscaGlobal({ className }: { className?: string }) {
                                     <span className="min-w-0 flex-1">
                                         <span className="block truncate font-semibold">{r.nome || r.categoria || 'Animal'}</span>
                                         <span className="text-muted-foreground block truncate text-sm">
-                                            {[r.sexo === 'M' ? 'Macho' : 'Fêmea', r.categoria, r.raca].filter(Boolean).join(' · ')}
+                                            {[r.sexo === 'M' ? 'Macho' : 'Fêmea', r.categoria, r.raca, r.brinco_cidasc ? `CIDASC ${r.brinco_cidasc}` : null].filter(Boolean).join(' · ')}
                                             {r.status !== 'ativo' && ` · ${r.status}`}
                                         </span>
                                     </span>

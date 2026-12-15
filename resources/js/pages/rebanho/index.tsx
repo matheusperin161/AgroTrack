@@ -103,7 +103,7 @@ export default function RebanhoIndex({ animais, filtros, opcoes, totalGeral }: P
             <div className="mb-4 flex gap-2">
                 <div className="bg-card flex h-12 flex-1 items-center gap-2 rounded-xl px-4 shadow-suave">
                     <Search className="text-muted-foreground size-5" />
-                    <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Brinco, nome ou SISBOV" className="h-full flex-1 bg-transparent outline-none" aria-label="Filtrar animais" />
+                    <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Brinco (fazenda ou CIDASC) ou nome" className="h-full flex-1 bg-transparent outline-none" aria-label="Filtrar animais" />
                     {busca && <button onClick={() => setBusca('')} aria-label="Limpar busca"><X className="size-5" /></button>}
                 </div>
                 <Button variant="outline" onClick={() => setMaisFiltros(true)} className="relative">
@@ -150,6 +150,7 @@ export default function RebanhoIndex({ animais, filtros, opcoes, totalGeral }: P
                                                 <span className="font-bold">{kg(a.peso_atual)}</span>
                                                 {a.arrobas && <span className="text-muted-foreground">{arroba(a.arrobas)}</span>}
                                                 {a.lote && <span className="text-muted-foreground inline-flex items-center gap-1"><Tag className="size-3.5" />{a.lote}</span>}
+                                                {a.brinco_cidasc && <span className="text-muted-foreground">CIDASC {a.brinco_cidasc}</span>}
                                             </div>
                                         </div>
                                         <ChevronRight className="text-muted-foreground size-5 shrink-0" />

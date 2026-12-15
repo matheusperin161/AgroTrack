@@ -23,7 +23,7 @@ type Props = {
 };
 
 const CAMPOS_ETAPA: string[][] = [
-    ['brinco', 'sexo', 'nome', 'raca_id', 'raca_mae_id', 'raca_pai_id', 'data_nascimento', 'idade_meses', 'pelagem', 'cor_hex'],
+    ['brinco', 'brinco_cidasc', 'sexo', 'nome', 'raca_id', 'raca_mae_id', 'raca_pai_id', 'data_nascimento', 'idade_meses', 'pelagem', 'cor_hex'],
     ['origem', 'origem_contato_id', 'data_entrada', 'valor_compra', 'gta_entrada', 'mae_id', 'pai_id', 'sisbov', 'rfid'],
     ['lote_id', 'pasto_id', 'peso_entrada_kg', 'status', 'observacoes', 'fotos'],
 ];
@@ -36,7 +36,7 @@ export default function AnimalForm({ animal, opcoes, padrao }: Props) {
     const [cruzamento, setCruzamento] = useState(!!animal?.raca_mae_id);
 
     const { data, setData, post, processing, errors, transform } = useForm({
-        brinco: v('brinco'), sexo: v('sexo', ''), nome: v('nome'), raca_id: v('raca_id'), raca_mae_id: v('raca_mae_id'), raca_pai_id: v('raca_pai_id'),
+        brinco: v('brinco'), brinco_cidasc: v('brinco_cidasc'), sexo: v('sexo', ''), nome: v('nome'), raca_id: v('raca_id'), raca_mae_id: v('raca_mae_id'), raca_pai_id: v('raca_pai_id'),
         data_nascimento: v('data_nascimento'), nascimento_estimado: v('nascimento_estimado', false), idade_meses: '', pelagem: v('pelagem'), cor_hex: v('cor_hex'),
         castrado: v('castrado', false), reprodutor: v('reprodutor', false),
         origem: v('origem', 'nascido'), origem_contato_id: v('origem_contato_id'), data_entrada: v('data_entrada'), valor_compra: v('valor_compra'), gta_entrada: v('gta_entrada'),
@@ -90,8 +90,11 @@ export default function AnimalForm({ animal, opcoes, padrao }: Props) {
                             {etapa === 0 && (
                                 <>
                                     <div className="grid gap-5 sm:grid-cols-2">
-                                        <Campo rotulo="Número do brinco" id="brinco" obrigatorio erro={errors.brinco}>
+                                        <Campo rotulo="Brinco da fazenda" id="brinco" obrigatorio erro={errors.brinco} dica="O número que vocês usam no manejo">
                                             <Input id="brinco" autoFocus inputMode="numeric" value={data.brinco} onChange={(e) => setData('brinco', e.target.value as never)} className="text-xl font-bold" placeholder="Ex.: 1234" />
+                                        </Campo>
+                                        <Campo rotulo="Brinco CIDASC" id="brinco_cidasc" erro={errors.brinco_cidasc} dica="Opcional. O brinco oficial, como está no SIGEN+">
+                                            <Input id="brinco_cidasc" inputMode="numeric" value={data.brinco_cidasc} onChange={(e) => setData('brinco_cidasc', e.target.value as never)} className="text-xl font-bold" />
                                         </Campo>
                                         <Campo rotulo="Nome ou apelido" id="nome" erro={errors.nome} dica="Opcional">
                                             <Input id="nome" value={data.nome} onChange={(e) => setData('nome', e.target.value as never)} />

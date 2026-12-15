@@ -8,11 +8,11 @@
   @endforeach
 </tr></table>
 <table>
-  <thead><tr><th>Brinco</th><th>Nome</th><th>Sexo</th><th>Categoria</th><th>Idade</th><th>Raça</th><th>Lote</th><th>Pasto</th><th class="num">Peso (kg)</th><th class="num">@</th><th>Status</th></tr></thead>
+  <thead><tr><th>Brinco fazenda</th><th>Brinco CIDASC</th><th>Nome</th><th>Sexo</th><th>Categoria</th><th>Idade</th><th>Raça</th><th>Lote</th><th>Pasto</th><th class="num">Peso (kg)</th><th class="num">@</th><th>Status</th></tr></thead>
   <tbody>
   @foreach($animais as $a)
     <tr>
-      <td><b>{{ $a['brinco'] }}</b></td><td>{{ $a['nome'] }}</td><td>{{ $a['sexo'] === 'M' ? 'Macho' : 'Fêmea' }}</td>
+      <td><b>{{ $a['brinco'] }}</b></td><td>{{ $a['brinco_cidasc'] ?? '' }}</td><td>{{ $a['nome'] }}</td><td>{{ $a['sexo'] === 'M' ? 'Macho' : 'Fêmea' }}</td>
       <td>{{ $a['categoria_rotulo'] }}</td><td>{{ $a['idade_meses'] !== null ? $a['idade_meses'].' m' : '' }}</td>
       <td>{{ $a['raca'] }}</td><td>{{ $a['lote'] }}</td><td>{{ $a['pasto'] }}</td>
       <td class="num">{{ $a['peso_atual'] ? number_format($a['peso_atual'], 1, ',', '.') : '' }}</td>

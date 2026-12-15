@@ -297,7 +297,7 @@ class AnimalController extends Controller
         }
         if ($busca = trim($f['busca'] ?? '')) {
             $q->where(fn ($w) => $w->where('brinco', 'ilike', "%{$busca}%")
-                ->orWhere('nome', 'ilike', "%{$busca}%")->orWhere('sisbov', 'ilike', "%{$busca}%"));
+                ->orWhere('nome', 'ilike', "%{$busca}%")->orWhere('sisbov', 'ilike', "%{$busca}%")->orWhere('brinco_cidasc', 'ilike', "%{$busca}%"));
         }
         foreach (['sexo', 'raca_id', 'lote_id', 'pasto_id'] as $c) {
             if (! empty($f[$c])) {
@@ -323,6 +323,7 @@ class AnimalController extends Controller
         return [
             'id' => $a->id,
             'brinco' => $a->brinco,
+            'brinco_cidasc' => $a->brinco_cidasc,
             'nome' => $a->nome,
             'sexo' => $a->sexo,
             'categoria' => $a->categoria,
@@ -369,6 +370,8 @@ class AnimalController extends Controller
         $dados = $request->validate([
             'brinco' => ['required', 'string', 'max:30',
                 Rule::unique('animais', 'brinco')->where('propriedade_id', $prop)->ignore($animal?->id)],
+            'brinco_cidasc' => ['nullable', 'string', 'max:30',
+                Rule::unique('animais', 'brinco_cidasc')->where('propriedade_id', $prop)->ignore($animal?->id)],
             'sisbov' => ['nullable', 'string', 'max:30'],
             'rfid' => ['nullable', 'string', 'max:30'],
             'nome' => ['nullable', 'string', 'max:100'],
@@ -398,6 +401,7 @@ class AnimalController extends Controller
             'fotos.*' => ['image', 'max:8192'],
         ], [
             'brinco.unique' => 'O brinco :input já está cadastrado.',
+            'brinco_cidasc.unique' => 'O brinco CIDASC :input já está em outro animal.',
             'mae_id.not_in' => 'O animal não pode ser mãe dele mesmo.',
             'pai_id.not_in' => 'O animal não pode ser pai dele mesmo.',
             'cor_hex.regex' => 'Cor inválida.',

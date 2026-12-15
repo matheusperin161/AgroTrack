@@ -75,7 +75,7 @@ class PesagemController extends Controller
     public function animal(Request $request)
     {
         $brinco = trim((string) $request->query('brinco'));
-        $a = Animal::where(fn ($q) => $q->where('brinco', $brinco)->orWhere('rfid', $brinco)->orWhere('sisbov', $brinco))
+        $a = Animal::where(fn ($q) => $q->where('brinco', $brinco)->orWhere('rfid', $brinco)->orWhere('brinco_cidasc', $brinco)->orWhere('sisbov', $brinco))
             ->with(['ultimaPesagem', 'raca:id,nome'])->first();
         if (! $a) {
             return response()->json(['encontrado' => false, 'mensagem' => "Brinco {$brinco} não encontrado."], 404);

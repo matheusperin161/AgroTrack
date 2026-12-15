@@ -22,6 +22,8 @@ Depois de rodar os seeders (`php artisan migrate --seed`), entre com:
 - **E-mail:** `demo@agrotrack.com.br`
 - **Senha:** `agrotrack`
 
+Cada animal tem dois brincos: o **brinco da fazenda** (obrigatório, usado no manejo) e o **brinco CIDASC** (opcional, o oficial do SIGEN+). A busca do topo, a pesagem no curral e a importação aceitam os dois.
+
 A fazenda de exemplo (Fazenda Boa Vista, Lages/SC) tem 52 animais, pesagens a cada ~60 dias, 10 produtos no estoque (um vencido, um vencendo e dois abaixo do mínimo), 4 protocolos sanitários e animais em carência. **O usuário demo só é criado fora de produção.**
 
 ---

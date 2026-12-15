@@ -22,7 +22,8 @@ class ImportacaoAnimais
 {
     /** Campos do sistema: chave => [rótulo, obrigatório, sinônimos para auto-mapeamento] */
     public const CAMPOS = [
-        'brinco' => ['Brinco', true, ['brinco', 'n', 'no', 'num', 'numero', 'nº', 'n°', 'identificacao', 'id', 'animal', 'brinco manejo', 'codigo']],
+        'brinco' => ['Brinco da fazenda', true, ['brinco', 'n', 'no', 'num', 'numero', 'nº', 'n°', 'identificacao', 'id', 'animal', 'brinco manejo', 'codigo', 'brinco fazenda', 'brinco interno']],
+        'brinco_cidasc' => ['Brinco CIDASC', false, ['brinco cidasc', 'cidasc', 'sigen', 'brinco sigen', 'brinco estadual']],
         'sisbov' => ['SISBOV / brinco oficial', false, ['sisbov', 'brinco oficial', 'oficial', 'eletronico', 'sisbov n']],
         'nome' => ['Nome / apelido', false, ['nome', 'apelido']],
         'raca' => ['Raça', false, ['raca', 'raça', 'breed', 'grau de sangue', 'gs']],
@@ -65,6 +66,10 @@ class ImportacaoAnimais
                 if (in_array($i, $usadas, true) || $cab === '') {
                     continue;
                 }
+                // "Brinco CIDASC" / "SISBOV" não podem virar o brinco da fazenda
+                if ($campo === 'brinco' && preg_match('/cidasc|sigen|sisbov|oficial|estadual/', $cab)) {
+                    continue;
+                }
                 foreach (array_merge([self::normalizar($rotulo)], array_map([self::class, 'normalizar'], $sinonimos)) as $sin) {
                     $score = $cab === $sin ? 100 : (str_contains($cab, $sin) && strlen($sin) >= 3 ? 60 + strlen($sin) : 0);
                     if ($score > $melhorScore) {
@@ -89,7 +94,9 @@ class ImportacaoAnimais
     {
         $this->carregarCadastros();
         $existentes = Animal::withTrashed()->pluck('brinco')->map(fn ($b) => Str::lower($b))->flip();
+        $existentesCidasc = Animal::withTrashed()->whereNotNull('brinco_cidasc')->pluck('brinco_cidasc')->map(fn ($b) => Str::lower($b))->flip();
         $vistos = [];
+        $vistosCidasc = [];
         $resultado = [];
 
         foreach ($linhas as $n => $linha) {
@@ -110,6 +117,17 @@ class ImportacaoAnimais
             }
             $vistos[Str::lower($brinco)] = $n + 2;
             $d['brinco'] = $brinco;
+
+            $cidasc = preg_replace('/\.0+$/', '', trim((string) $get('brinco_cidasc')));
+            if ($cidasc !== '') {
+                $k = Str::lower($cidasc);
+                if ($existentesCidasc->has($k)) {
+                    $erros[] = "O brinco CIDASC {$cidasc} já está em outro animal.";
+                } elseif (isset($vistosCidasc[$k])) {
+                    $erros[] = "Brinco CIDASC {$cidasc} repetido na planilha (linha {$vistosCidasc[$k]}).";
+                }
+                $vistosCidasc[$k] = $n + 2;
+            }
 
             $d['sexo'] = self::sexo($get('sexo'));
             if (! $d['sexo']) {
@@ -174,7 +192,7 @@ class ImportacaoAnimais
             $origem = self::normalizar((string) $get('origem'));
             $d['origem'] = str_contains($origem, 'compr') ? 'comprado' : (str_contains($origem, 'transf') ? 'transferido' : 'nascido');
 
-            foreach (['sisbov', 'nome', 'pelagem', 'gta_entrada', 'observacoes', 'brinco_mae', 'brinco_pai'] as $c) {
+            foreach (['brinco_cidasc', 'sisbov', 'nome', 'pelagem', 'gta_entrada', 'observacoes', 'brinco_mae', 'brinco_pai'] as $c) {
                 $v = $get($c);
                 if ($v !== null && $v !== '') {
                     $d[$c] = preg_replace('/\.0+$/', '', trim((string) $v));
@@ -225,7 +243,7 @@ class ImportacaoAnimais
                     }
                 }
                 $animal = Animal::create(collect($d)->only([
-                    'brinco', 'sisbov', 'nome', 'raca_id', 'sexo', 'data_nascimento', 'nascimento_estimado',
+                    'brinco', 'brinco_cidasc', 'sisbov', 'nome', 'raca_id', 'sexo', 'data_nascimento', 'nascimento_estimado',
                     'pelagem', 'origem', 'data_entrada', 'valor_compra', 'gta_entrada', 'lote_id', 'pasto_id', 'observacoes',
                 ])->all() + ['peso_entrada_kg' => $d['peso'] ?? null]);
                 if (! empty($d['peso'])) {
@@ -285,21 +303,22 @@ class ImportacaoAnimais
     {
         $book = new Spreadsheet;
         $s = $book->getActiveSheet()->setTitle('Animais');
-        $cols = ['Brinco', 'SISBOV', 'Nome', 'Raça', 'Sexo', 'Data de nascimento', 'Pelagem', 'Origem', 'Data de entrada',
+        $cols = ['Brinco da fazenda', 'Brinco CIDASC', 'SISBOV', 'Nome', 'Raça', 'Sexo', 'Data de nascimento', 'Pelagem', 'Origem', 'Data de entrada',
             'Valor de compra', 'GTA de entrada', 'Brinco da mãe', 'Brinco do pai', 'Lote', 'Pasto', 'Peso (kg)', 'Data do peso', 'Observações'];
         $s->fromArray($cols, null, 'A1');
-        $s->fromArray(['1001', '105420001234567', 'Mimosa', 'Nelore', 'F', '15/03/2024', 'Branca', 'Nascido', '', '', '', '', '', 'Recria', 'Pasto 1', '320', today()->format('d/m/Y'), 'Exemplo: apague esta linha'], null, 'A2');
+        $s->fromArray(['1001', '', '105420001234567', 'Mimosa', 'Nelore', 'F', '15/03/2024', 'Branca', 'Nascido', '', '', '', '', '', 'Recria', 'Pasto 1', '320', today()->format('d/m/Y'), 'Exemplo: apague esta linha'], null, 'A2');
         $s->getStyle('A1:R1')->getFont()->setBold(true)->getColor()->setRGB('FFFFFF');
         $s->getStyle('A1:R1')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('0B3D1E');
         $s->getStyle('A2:R2')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('D9E7C4');
         $s->getStyle('A:B')->getNumberFormat()->setFormatCode('@');
-        foreach (range('A', 'R') as $c) {
+        foreach (range('A', 'S') as $c) {
             $s->getColumnDimension($c)->setAutoSize(true);
         }
         $ajuda = $book->createSheet()->setTitle('Como preencher');
         $ajuda->fromArray([
             ['Coluna', 'Como preencher'],
-            ['Brinco', 'Obrigatório. Número único do animal na fazenda.'],
+            ['Brinco da fazenda', 'Obrigatório. Número único do animal na fazenda (o brinco de manejo).'],
+            ['Brinco CIDASC', 'Opcional. Brinco oficial da CIDASC, como está no SIGEN+.'],
             ['Sexo', 'Obrigatório. M ou F (também aceita Macho/Fêmea).'],
             ['Data de nascimento', 'dd/mm/aaaa. Se não souber, deixe vazio.'],
             ['Raça', 'Nome da raça como está no sistema (ex.: Nelore, Angus).'],

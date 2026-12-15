@@ -45,9 +45,9 @@ class Exportacao
     public static function rebanhoExcel(Collection $animais)
     {
         return self::excel('rebanho-'.now()->format('Y-m-d').'.xlsx', 'Rebanho',
-            ['Brinco', 'Nome', 'Sexo', 'Categoria', 'Idade (meses)', 'Raça', 'Lote', 'Pasto', 'Peso atual (kg)', 'Arrobas', 'Última pesagem', 'Status'],
+            ['Brinco da fazenda', 'Brinco CIDASC', 'Nome', 'Sexo', 'Categoria', 'Idade (meses)', 'Raça', 'Lote', 'Pasto', 'Peso atual (kg)', 'Arrobas', 'Última pesagem', 'Status'],
             $animais->map(fn ($a) => [
-                $a['brinco'], $a['nome'], $a['sexo'] === 'M' ? 'Macho' : 'Fêmea', $a['categoria_rotulo'], $a['idade_meses'],
+                $a['brinco'], $a['brinco_cidasc'] ?? null, $a['nome'], $a['sexo'] === 'M' ? 'Macho' : 'Fêmea', $a['categoria_rotulo'], $a['idade_meses'],
                 $a['raca'], $a['lote'], $a['pasto'], $a['peso_atual'], $a['arrobas'],
                 $a['ultima_pesagem'] ? date('d/m/Y', strtotime($a['ultima_pesagem'])) : null, $a['status_rotulo'],
             ]));
