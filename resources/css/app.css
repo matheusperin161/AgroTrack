@@ -197,3 +197,10 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Itens de grid não podem empurrar a página para os lados no celular (texto truncado, inputs) */
+@layer base {
+    .grid > * {
+        min-width: 0;
+    }
+}

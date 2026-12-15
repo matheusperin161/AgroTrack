@@ -54,7 +54,7 @@ export function BuscaGlobal({ className }: { className?: string }) {
     const fechar = useCallback(() => setCamera(false), []);
 
     return (
-        <div ref={ref} className={cn('relative', className)}>
+        <div ref={ref} className={cn('relative min-w-0', className)}>
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
