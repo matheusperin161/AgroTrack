@@ -102,6 +102,7 @@ export default function Cena({ p, interativo, girar, cenario, animar }: { p: Par
             <hemisphereLight args={['#fffbe8', '#5d7d3a', 1.1]} />
             <directionalLight position={[4, 6, 3]} intensity={1.9} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-3} shadow-camera-right={3} shadow-camera-top={3} shadow-camera-bottom={-3} />
             <directionalLight position={[-4, 3, -2]} intensity={0.45} color="#d9e7c4" />
+            <directionalLight position={[-2, 2.5, -5]} intensity={0.9} color="#ffffff" />
             <Suspense fallback={null}>
                 <group position={[-0.1, 0, 0]}>
                     {p.modeloUrl ? <BovinoGlb url={p.modeloUrl} cor={p.cor} /> : <BovinoProcedural p={p} animar={animar} />}

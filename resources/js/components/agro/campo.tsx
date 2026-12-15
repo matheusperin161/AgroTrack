@@ -51,12 +51,12 @@ export function Escolha<T extends string>({ valor, opcoes, onChange, colunas = 2
                     aria-checked={valor === o.valor}
                     onClick={() => onChange(o.valor)}
                     className={cn(
-                        'flex min-h-14 items-center gap-3 rounded-xl border-2 px-4 py-2 text-left font-semibold transition-all',
+                        'flex min-h-14 min-w-0 items-center gap-2 rounded-xl border-2 px-3 py-2 text-left font-semibold transition-all sm:gap-3 sm:px-4 [&>svg]:size-6 [&>svg]:shrink-0',
                         valor === o.valor ? 'border-broto bg-capim-50 text-mata ring-broto/30 ring-4 dark:bg-secondary dark:text-capim' : 'border-input bg-card hover:border-broto/60',
                     )}
                 >
                     {o.icone}
-                    <span>
+                    <span className="min-w-0 break-words hyphens-auto" lang="pt-BR">
                         {o.rotulo}
                         {o.descricao && <span className="text-muted-foreground block text-sm font-normal">{o.descricao}</span>}
                     </span>

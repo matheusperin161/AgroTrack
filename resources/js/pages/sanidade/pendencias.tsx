@@ -71,7 +71,7 @@ function CartaoGrupo({ g }: { g: Grupo }) {
                 </button>
                 <div className="flex gap-2">
                     <Button asChild className="flex-1 sm:flex-none"><Link href={fazer}><Play /> Fazer agora</Link></Button>
-                    <Button variant="outline" onClick={() => router.post(route('sanidade.pendencias.concluir'), { ids }, { preserveScroll: true })} title="Já foi feito (sem registrar produto)"><Check /> Já fiz</Button>
+                    <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => router.post(route('sanidade.pendencias.concluir'), { ids }, { preserveScroll: true })} title="Já foi feito (sem registrar produto)"><Check /> Já fiz</Button>
                 </div>
             </div>
             <AnimatePresence>

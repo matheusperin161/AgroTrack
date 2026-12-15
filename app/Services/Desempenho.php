@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Animal;
 use App\Models\Propriedade;
 use App\Support\PropriedadeAtual;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ class Desempenho
     }
 
     /** GMD entre duas pesagens (kg/dia). */
-    public static function gmd(float $pesoInicial, Carbon $dataInicial, float $pesoFinal, Carbon $dataFinal): ?float
+    public static function gmd(float $pesoInicial, CarbonInterface $dataInicial, float $pesoFinal, CarbonInterface $dataFinal): ?float
     {
         $dias = $dataInicial->diffInDays($dataFinal);
 
@@ -81,7 +82,7 @@ class Desempenho
     }
 
     /** Data estimada em que o animal atinge a meta, ou null se não for possível estimar. */
-    public static function projecaoAbate(?float $pesoAtual, ?float $gmd, float $meta, ?Carbon $apartirDe = null): ?string
+    public static function projecaoAbate(?float $pesoAtual, ?float $gmd, float $meta, ?CarbonInterface $apartirDe = null): ?string
     {
         if (! $pesoAtual) {
             return null;

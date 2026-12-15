@@ -45,3 +45,18 @@ function something()
 {
     // ..
 }
+
+/**
+ * Cria um usuário com uma fazenda, autentica e define a fazenda atual.
+ *
+ * @return array{0: \App\Models\User, 1: \App\Models\Propriedade}
+ */
+function fazenda(string $perfil = 'proprietario'): array
+{
+    $user = \App\Models\User::factory()->create();
+    $prop = \App\Models\Propriedade::factory()->comDono($user, $perfil)->create();
+    test()->actingAs($user->fresh());
+    \App\Support\PropriedadeAtual::definir($prop);
+
+    return [$user->fresh(), $prop];
+}

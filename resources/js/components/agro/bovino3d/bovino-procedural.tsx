@@ -14,7 +14,17 @@ export function BovinoProcedural({ p, animar = true }: { p: ParametrosBovino; an
     const corpo = useRef<THREE.Group>(null);
 
     const m = useMemo(() => {
-        const mat = (cor: string, rough = 0.82) => new THREE.MeshStandardMaterial({ color: cor, roughness: rough, metalness: 0 });
+        const mat = (cor: string, rough = 0.82) => {
+            // Pelagens escuras (Angus, Brangus) ficam "chapadas": clareia um pouco e dá brilho para mostrar o volume
+            const c = new THREE.Color(cor);
+            const hsl = { h: 0, s: 0, l: 0 };
+            c.getHSL(hsl);
+            if (hsl.l < 0.11) {
+                c.setHSL(hsl.h, hsl.s, 0.11);
+                rough = Math.min(rough, 0.5);
+            }
+            return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0 });
+        };
         const corPelo = new THREE.Color(p.cor);
         const escura = corPelo.clone().multiplyScalar(0.62).getStyle();
         return {

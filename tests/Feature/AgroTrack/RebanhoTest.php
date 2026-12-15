@@ -1,0 +1,53 @@
+<?php
+
+use App\Models\Animal;
+use App\Models\Propriedade;
+use App\Models\User;
+use App\Services\Importacao\ImportacaoAnimais;
+
+it('cadastra animal e recusa brinco repetido em português', function () {
+    fazenda();
+    $dados = ['brinco' => '1234', 'sexo' => 'M', 'data_nascimento' => '2025-01-10', 'origem' => 'nascido'];
+    $this->post(route('animais.store'), $dados)->assertRedirect()->assertSessionHasNoErrors();
+    $this->post(route('animais.store'), $dados)->assertSessionHasErrors(['brinco' => 'O brinco 1234 já está cadastrado.']);
+});
+
+it('valida a importação de planilha linha a linha', function () {
+    fazenda();
+    Animal::factory()->create(['brinco' => '10']);
+    $linhas = [
+        ['10', 'Macho', '01/02/2024', '320'],
+        ['11', 'Fêmea', '15/03/2024', '280,5'],
+        ['11', 'F', '', ''],
+        ['12', 'X', '31/02/2024', ''],
+    ];
+    $map = ImportacaoAnimais::sugerirMapeamento(['Brinco', 'Sexo', 'Nascimento', 'Peso']);
+    $r = (new ImportacaoAnimais)->validar($linhas, $map);
+
+    expect($r[0]['erros'])->toContain('O brinco 10 já está cadastrado.')
+        ->and($r[1]['erros'])->toBeEmpty()
+        ->and($r[2]['erros'][0])->toContain('repetido')
+        ->and(count($r[3]['erros']))->toBeGreaterThanOrEqual(1);
+
+    expect((new ImportacaoAnimais)->importar($r))->toBe(1);
+    expect(Animal::where('brinco', '11')->first()->pesagens()->value('peso_kg'))->toEqual('280.50');
+});
+
+it('isola os dados entre fazendas', function () {
+    [$userA] = fazenda();
+    $meu = Animal::factory()->create(['brinco' => 'A1']);
+
+    $outroDono = User::factory()->create();
+    $outra = Propriedade::factory()->comDono($outroDono)->create();
+    $alheio = Animal::factory()->create(['brinco' => 'B1', 'propriedade_id' => $outra->id]);
+
+    $this->get(route('animais.index'))->assertOk()
+        ->assertInertia(fn ($page) => $page->where('animais.total', 1));
+    $this->get(route('animais.show', $alheio->id))->assertNotFound();
+    $this->get(route('animais.show', $meu->id))->assertOk();
+
+    $produtoAlheio = \App\Models\Produto::factory()->create(['propriedade_id' => $outra->id]);
+    $this->get(route('estoque.show', $produtoAlheio->id))->assertNotFound();
+    $this->post(route('estoque.saida', $produtoAlheio->id), ['quantidade' => 1, 'motivo' => 'ajuste'])->assertNotFound();
+    $this->get(route('pesagens.animal', ['brinco' => 'B1']))->assertNotFound();
+});
