@@ -2,7 +2,15 @@ import { animate, useInView, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 
 /** Número que "conta" até o valor ao aparecer na tela. */
-export function NumeroAnimado({ valor, formatar = (n) => Math.round(n).toLocaleString('pt-BR'), duracao = 1.1 }: { valor: number; formatar?: (n: number) => string; duracao?: number }) {
+export function NumeroAnimado({
+    valor,
+    formatar = (n) => Math.round(n).toLocaleString('pt-BR'),
+    duracao = 1.1,
+}: {
+    valor: number;
+    formatar?: (n: number) => string;
+    duracao?: number;
+}) {
     const ref = useRef<HTMLSpanElement>(null);
     const visivel = useInView(ref, { once: true });
     const reduzir = useReducedMotion();

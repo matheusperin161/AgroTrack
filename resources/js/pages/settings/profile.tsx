@@ -78,7 +78,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                         {mustVerifyEmail && auth.user.email_verified_at === null && (
                             <div>
                                 <p className="mt-2 text-sm text-neutral-800">
-                                    Seu e-mail ainda não foi confirmado. 
+                                    Seu e-mail ainda não foi confirmado.
                                     <Link
                                         href={route('verification.send')}
                                         method="post"

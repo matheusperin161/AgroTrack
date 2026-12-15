@@ -1,5 +1,11 @@
 <?php
 
+use App\Models\Propriedade;
+use App\Models\User;
+use App\Support\PropriedadeAtual;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -11,8 +17,8 @@
 |
 */
 
-pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
 
 /*
@@ -49,14 +55,14 @@ function something()
 /**
  * Cria um usuário com uma fazenda, autentica e define a fazenda atual.
  *
- * @return array{0: \App\Models\User, 1: \App\Models\Propriedade}
+ * @return array{0: User, 1: Propriedade}
  */
 function fazenda(string $perfil = 'proprietario'): array
 {
-    $user = \App\Models\User::factory()->create();
-    $prop = \App\Models\Propriedade::factory()->comDono($user, $perfil)->create();
+    $user = User::factory()->create();
+    $prop = Propriedade::factory()->comDono($user, $perfil)->create();
     test()->actingAs($user->fresh());
-    \App\Support\PropriedadeAtual::definir($prop);
+    PropriedadeAtual::definir($prop);
 
     return [$user->fresh(), $prop];
 }

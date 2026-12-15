@@ -20,16 +20,47 @@ export default function Register() {
             <Head title="Criar conta" />
             <form className="space-y-5" onSubmit={submit}>
                 <Campo rotulo="Seu nome" id="name" erro={errors.name}>
-                    <Input id="name" required autoFocus autoComplete="name" value={data.name} onChange={(e) => setData('name', e.target.value)} placeholder="Ex.: João da Silva" />
+                    <Input
+                        id="name"
+                        required
+                        autoFocus
+                        autoComplete="name"
+                        value={data.name}
+                        onChange={(e) => setData('name', e.target.value)}
+                        placeholder="Ex.: João da Silva"
+                    />
                 </Campo>
                 <Campo rotulo="E-mail" id="email" erro={errors.email}>
-                    <Input id="email" type="email" required autoComplete="email" inputMode="email" value={data.email} onChange={(e) => setData('email', e.target.value)} placeholder="seu@email.com" />
+                    <Input
+                        id="email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        inputMode="email"
+                        value={data.email}
+                        onChange={(e) => setData('email', e.target.value)}
+                        placeholder="seu@email.com"
+                    />
                 </Campo>
                 <Campo rotulo="Senha" id="password" erro={errors.password} dica="Mínimo de 8 caracteres.">
-                    <Input id="password" type="password" required autoComplete="new-password" value={data.password} onChange={(e) => setData('password', e.target.value)} />
+                    <Input
+                        id="password"
+                        type="password"
+                        required
+                        autoComplete="new-password"
+                        value={data.password}
+                        onChange={(e) => setData('password', e.target.value)}
+                    />
                 </Campo>
                 <Campo rotulo="Repita a senha" id="password_confirmation" erro={errors.password_confirmation}>
-                    <Input id="password_confirmation" type="password" required autoComplete="new-password" value={data.password_confirmation} onChange={(e) => setData('password_confirmation', e.target.value)} />
+                    <Input
+                        id="password_confirmation"
+                        type="password"
+                        required
+                        autoComplete="new-password"
+                        value={data.password_confirmation}
+                        onChange={(e) => setData('password_confirmation', e.target.value)}
+                    />
                 </Campo>
                 <Button type="submit" size="lg" className="w-full" disabled={processing}>
                     {processing && <LoaderCircle className="animate-spin" />}

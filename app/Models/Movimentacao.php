@@ -23,7 +23,9 @@ class Movimentacao extends Model
     ];
 
     protected $table = 'movimentacoes';
+
     protected $guarded = ['id'];
+
     protected $casts = ['data' => 'date'];
 
     public function animal()

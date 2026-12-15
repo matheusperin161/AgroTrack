@@ -17,7 +17,9 @@ class EstoqueMovimento extends Model
     ];
 
     protected $table = 'estoque_movimentos';
+
     protected $guarded = ['id'];
+
     protected $casts = ['data' => 'date', 'quantidade' => 'float', 'custo_unitario' => 'float'];
 
     public function produto()

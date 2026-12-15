@@ -24,7 +24,9 @@ class Procedimento extends Model
     ];
 
     protected $table = 'procedimentos';
+
     protected $guarded = ['id'];
+
     protected $casts = ['data' => 'date'];
 
     public function animal()

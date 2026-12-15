@@ -13,17 +13,17 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-    --color-mata: #0b3d1e;      /* verde-escuro (primária) */
+    --color-mata: #0b3d1e; /* verde-escuro (primária) */
     --color-mata-700: #12502a;
     --color-mata-600: #1a6336;
-    --color-broto: #4caf50;     /* verde (destaques/sucesso) */
+    --color-broto: #4caf50; /* verde (destaques/sucesso) */
     --color-broto-600: #3e9a43;
-    --color-creme: #f4f6e9;     /* fundo */
-    --color-capim: #d9e7c4;     /* verde-claro (cards secundários) */
+    --color-creme: #f4f6e9; /* fundo */
+    --color-capim: #d9e7c4; /* verde-claro (cards secundários) */
     --color-capim-50: #eef4e3;
-    --color-terra: #b4532a;     /* alerta crítico (vermelho suave) */
+    --color-terra: #b4532a; /* alerta crítico (vermelho suave) */
     --color-terra-50: #fbeae3;
-    --color-sol: #c98a12;       /* aviso (âmbar suave) */
+    --color-sol: #c98a12; /* aviso (âmbar suave) */
     --color-sol-50: #fdf3dc;
 
     --radius-lg: var(--radius);
@@ -165,7 +165,9 @@
         outline-offset: 2px;
         border-radius: 8px;
     }
-    h1, h2, h3 {
+    h1,
+    h2,
+    h3 {
         @apply text-mata dark:text-capim;
         letter-spacing: -0.01em;
     }
@@ -178,7 +180,7 @@
 
 @layer components {
     .cartao {
-        @apply bg-card text-card-foreground rounded-2xl shadow-suave;
+        @apply bg-card text-card-foreground shadow-suave rounded-2xl;
     }
     .cartao-capim {
         @apply bg-capim/70 dark:bg-secondary rounded-2xl;
@@ -192,7 +194,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
@@ -203,4 +207,9 @@
     .grid > * {
         min-width: 0;
     }
+}
+
+/* Seta dos <select> (fica no CSS para o Prettier não quebrar as aspas da URL). */
+.seta-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B3D1E' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }

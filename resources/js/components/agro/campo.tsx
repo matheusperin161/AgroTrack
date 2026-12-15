@@ -2,11 +2,32 @@ import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 /** Campo de formulário: rótulo grande, dica e mensagem de erro em português. */
-export function Campo({ rotulo, id, erro, dica, obrigatorio, children, className }: { rotulo: string; id?: string; erro?: string; dica?: ReactNode; obrigatorio?: boolean; children: ReactNode; className?: string }) {
+export function Campo({
+    rotulo,
+    id,
+    erro,
+    dica,
+    obrigatorio,
+    children,
+    className,
+}: {
+    rotulo: string;
+    id?: string;
+    erro?: string;
+    dica?: ReactNode;
+    obrigatorio?: boolean;
+    children: ReactNode;
+    className?: string;
+}) {
     return (
         <div className={cn('space-y-1.5', className)}>
-            <label htmlFor={id} className="text-mata block text-[15px] font-semibold dark:text-capim">
-                {rotulo} {obrigatorio && <span className="text-terra" aria-label="obrigatório">*</span>}
+            <label htmlFor={id} className="text-mata dark:text-capim block text-[15px] font-semibold">
+                {rotulo}{' '}
+                {obrigatorio && (
+                    <span className="text-terra" aria-label="obrigatório">
+                        *
+                    </span>
+                )}
             </label>
             {children}
             {dica && !erro && <p className="text-muted-foreground text-sm">{dica}</p>}
@@ -24,8 +45,8 @@ export function Selecao({ className, children, ...p }: React.SelectHTMLAttribute
     return (
         <select
             className={cn(
-                'border-input bg-card h-12 w-full appearance-none rounded-xl border-2 bg-[length:20px] bg-[right_12px_center] bg-no-repeat px-4 pr-10 text-base focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
-                "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B3D1E' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]",
+                'border-input bg-card focus-visible:ring-ring h-12 w-full appearance-none rounded-xl border-2 bg-[length:20px] bg-[right_12px_center] bg-no-repeat px-4 pr-10 text-base focus-visible:ring-2 disabled:opacity-50',
+                'seta-select',
                 className,
             )}
             {...p}
@@ -36,11 +57,29 @@ export function Selecao({ className, children, ...p }: React.SelectHTMLAttribute
 }
 
 export function AreaTexto({ className, ...p }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-    return <textarea className={cn('border-input bg-card min-h-24 w-full rounded-xl border-2 px-4 py-3 text-base focus-visible:ring-2 focus-visible:ring-ring', className)} {...p} />;
+    return (
+        <textarea
+            className={cn(
+                'border-input bg-card focus-visible:ring-ring min-h-24 w-full rounded-xl border-2 px-4 py-3 text-base focus-visible:ring-2',
+                className,
+            )}
+            {...p}
+        />
+    );
 }
 
 /** Botões grandes de escolha (ex.: Macho/Fêmea) – mais fácil que select no curral. */
-export function Escolha<T extends string>({ valor, opcoes, onChange, colunas = 2 }: { valor: T | null | undefined; opcoes: { valor: T; rotulo: string; icone?: ReactNode; descricao?: string }[]; onChange: (v: T) => void; colunas?: number }) {
+export function Escolha<T extends string>({
+    valor,
+    opcoes,
+    onChange,
+    colunas = 2,
+}: {
+    valor: T | null | undefined;
+    opcoes: { valor: T; rotulo: string; icone?: ReactNode; descricao?: string }[];
+    onChange: (v: T) => void;
+    colunas?: number;
+}) {
     return (
         <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${colunas}, minmax(0, 1fr))` }} role="radiogroup">
             {opcoes.map((o) => (
@@ -52,7 +91,9 @@ export function Escolha<T extends string>({ valor, opcoes, onChange, colunas = 2
                     onClick={() => onChange(o.valor)}
                     className={cn(
                         'flex min-h-14 min-w-0 items-center gap-2 rounded-xl border-2 px-3 py-2 text-left font-semibold transition-all sm:gap-3 sm:px-4 [&>svg]:size-6 [&>svg]:shrink-0',
-                        valor === o.valor ? 'border-broto bg-capim-50 text-mata ring-broto/30 ring-4 dark:bg-secondary dark:text-capim' : 'border-input bg-card hover:border-broto/60',
+                        valor === o.valor
+                            ? 'border-broto bg-capim-50 text-mata ring-broto/30 dark:bg-secondary dark:text-capim ring-4'
+                            : 'border-input bg-card hover:border-broto/60',
                     )}
                 >
                     {o.icone}
@@ -66,9 +107,25 @@ export function Escolha<T extends string>({ valor, opcoes, onChange, colunas = 2
     );
 }
 
-export function Interruptor({ marcado, onChange, rotulo, descricao }: { marcado: boolean; onChange: (v: boolean) => void; rotulo: string; descricao?: string }) {
+export function Interruptor({
+    marcado,
+    onChange,
+    rotulo,
+    descricao,
+}: {
+    marcado: boolean;
+    onChange: (v: boolean) => void;
+    rotulo: string;
+    descricao?: string;
+}) {
     return (
-        <button type="button" role="switch" aria-checked={marcado} onClick={() => onChange(!marcado)} className="bg-card border-input flex min-h-14 w-full items-center justify-between gap-4 rounded-xl border-2 px-4 py-2 text-left">
+        <button
+            type="button"
+            role="switch"
+            aria-checked={marcado}
+            onClick={() => onChange(!marcado)}
+            className="bg-card border-input flex min-h-14 w-full items-center justify-between gap-4 rounded-xl border-2 px-4 py-2 text-left"
+        >
             <span>
                 <span className="font-semibold">{rotulo}</span>
                 {descricao && <span className="text-muted-foreground block text-sm">{descricao}</span>}

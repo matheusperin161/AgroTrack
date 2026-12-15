@@ -53,7 +53,13 @@ function Pasto() {
         return Array.from({ length: 160 }, (_, i) => {
             const ang = r(i) * Math.PI * 2;
             const dist = 0.9 + r(i + 500) * 2.1;
-            return { x: Math.cos(ang) * dist, z: Math.sin(ang) * dist, h: 0.08 + r(i + 900) * 0.12, cor: r(i + 77) > 0.5 ? '#5ea83a' : '#78b84a', flor: r(i + 33) > 0.94 };
+            return {
+                x: Math.cos(ang) * dist,
+                z: Math.sin(ang) * dist,
+                h: 0.08 + r(i + 900) * 0.12,
+                cor: r(i + 77) > 0.5 ? '#5ea83a' : '#78b84a',
+                flor: r(i + 33) > 0.94,
+            };
         });
     }, []);
     return (
@@ -88,7 +94,19 @@ function Pasto() {
     );
 }
 
-export default function Cena({ p, interativo, girar, cenario, animar }: { p: ParametrosBovino; interativo: boolean; girar: boolean; cenario: 'pasto' | 'neutro'; animar: boolean }) {
+export default function Cena({
+    p,
+    interativo,
+    girar,
+    cenario,
+    animar,
+}: {
+    p: ParametrosBovino;
+    interativo: boolean;
+    girar: boolean;
+    cenario: 'pasto' | 'neutro';
+    animar: boolean;
+}) {
     return (
         <Canvas
             shadows
@@ -100,7 +118,16 @@ export default function Cena({ p, interativo, girar, cenario, animar }: { p: Par
         >
             <Enquadrar cenario={cenario} />
             <hemisphereLight args={['#fffbe8', '#5d7d3a', 1.1]} />
-            <directionalLight position={[4, 6, 3]} intensity={1.9} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-3} shadow-camera-right={3} shadow-camera-top={3} shadow-camera-bottom={-3} />
+            <directionalLight
+                position={[4, 6, 3]}
+                intensity={1.9}
+                castShadow
+                shadow-mapSize={[1024, 1024]}
+                shadow-camera-left={-3}
+                shadow-camera-right={3}
+                shadow-camera-top={3}
+                shadow-camera-bottom={-3}
+            />
             <directionalLight position={[-4, 3, -2]} intensity={0.45} color="#d9e7c4" />
             <directionalLight position={[-2, 2.5, -5]} intensity={0.9} color="#ffffff" />
             <Suspense fallback={null}>

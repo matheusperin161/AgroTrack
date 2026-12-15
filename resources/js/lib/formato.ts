@@ -23,7 +23,9 @@ export function mesAno(iso: string): string {
 
 export function moeda(v?: number | string | null, casas = 2): string {
     if (v === null || v === undefined || v === '') return '—';
-    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: casas, maximumFractionDigits: casas }).format(Number(v));
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: casas, maximumFractionDigits: casas }).format(
+        Number(v),
+    );
 }
 
 export function numero(v?: number | string | null, casas = 0, min = 0): string {

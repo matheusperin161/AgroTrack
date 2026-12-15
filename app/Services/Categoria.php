@@ -18,7 +18,9 @@ use Illuminate\Database\Eloquent\Builder;
 class Categoria
 {
     public const BEZERRO_ATE_MESES = 12;
+
     public const GARROTE_ATE_MESES = 24;
+
     public const NOVILHA_ATE_MESES = 36;
 
     public const ROTULOS = [

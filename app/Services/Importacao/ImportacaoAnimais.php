@@ -45,7 +45,9 @@ class ImportacaoAnimais
     ];
 
     private array $racas = [];
+
     private array $lotes = [];
+
     private array $pastos = [];
 
     public static function normalizar(string $s): string

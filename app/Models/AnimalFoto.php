@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Storage;
 class AnimalFoto extends Model
 {
     protected $table = 'animal_fotos';
+
     protected $guarded = ['id'];
+
     protected $appends = ['url'];
 
     public function getUrlAttribute(): string

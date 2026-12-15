@@ -4,7 +4,19 @@ import type { ReactNode } from 'react';
 import { IlustracaoBoi } from './ilustracoes';
 
 /** Estado vazio bonito: ilustração + mensagem + o que fazer. */
-export function EstadoVazio({ titulo, texto, acoes, ilustracao, className }: { titulo: string; texto?: string; acoes?: ReactNode; ilustracao?: ReactNode; className?: string }) {
+export function EstadoVazio({
+    titulo,
+    texto,
+    acoes,
+    ilustracao,
+    className,
+}: {
+    titulo: string;
+    texto?: string;
+    acoes?: ReactNode;
+    ilustracao?: ReactNode;
+    className?: string;
+}) {
     return (
         <motion.div
             initial={{ opacity: 0, y: 12 }}

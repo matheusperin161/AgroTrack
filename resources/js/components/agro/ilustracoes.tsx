@@ -1,5 +1,17 @@
 /** Ilustrações leves (SVG) para estados vazios e fallback do 3D. */
-export function IlustracaoBoi({ cor = '#e7e3da', corSecundaria, cupim = true, chifres = true, className }: { cor?: string; corSecundaria?: string | null; cupim?: boolean; chifres?: boolean; className?: string }) {
+export function IlustracaoBoi({
+    cor = '#e7e3da',
+    corSecundaria,
+    cupim = true,
+    chifres = true,
+    className,
+}: {
+    cor?: string;
+    corSecundaria?: string | null;
+    cupim?: boolean;
+    chifres?: boolean;
+    className?: string;
+}) {
     const sombra = 'rgba(11,61,30,.12)';
     return (
         <svg viewBox="0 0 240 170" className={className} role="img" aria-label="Ilustração de um bovino">
@@ -62,7 +74,19 @@ export function IlustracaoCalendario({ className }: { className?: string }) {
             <ellipse cx="110" cy="138" rx="80" ry="8" fill="rgba(11,61,30,.1)" />
             <rect x="45" y="22" width="130" height="110" rx="16" fill="#fff" stroke="#d9e7c4" strokeWidth="3" />
             <rect x="45" y="22" width="130" height="30" rx="14" fill="#0b3d1e" />
-            {[0, 1, 2, 3].map((r) => [0, 1, 2, 3, 4].map((c) => <rect key={`${r}${c}`} x={58 + c * 22} y={62 + r * 16} width="14" height="10" rx="3" fill={r === 1 && c === 2 ? '#4caf50' : '#eef4e3'} />))}
+            {[0, 1, 2, 3].map((r) =>
+                [0, 1, 2, 3, 4].map((c) => (
+                    <rect
+                        key={`${r}${c}`}
+                        x={58 + c * 22}
+                        y={62 + r * 16}
+                        width="14"
+                        height="10"
+                        rx="3"
+                        fill={r === 1 && c === 2 ? '#4caf50' : '#eef4e3'}
+                    />
+                )),
+            )}
             <circle cx="160" cy="118" r="20" fill="#4caf50" />
             <path d="M151 118 l6 6 12 -13" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

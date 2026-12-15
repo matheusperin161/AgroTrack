@@ -5,7 +5,16 @@ import { Camera, Search } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LeitorCodigo } from './leitor-codigo';
 
-type Resultado = { id: number; brinco: string; brinco_cidasc: string | null; nome: string | null; sexo: string; categoria: string | null; raca: string | null; status: string };
+type Resultado = {
+    id: number;
+    brinco: string;
+    brinco_cidasc: string | null;
+    nome: string | null;
+    sexo: string;
+    categoria: string | null;
+    raca: string | null;
+    status: string;
+};
 
 /** Busca pelo número do brinco, sempre visível no topo. Aceita digitação e câmera. */
 export function BuscaGlobal({ className }: { className?: string }) {
@@ -60,7 +69,7 @@ export function BuscaGlobal({ className }: { className?: string }) {
                     e.preventDefault();
                     ir(resultados[ativo]);
                 }}
-                className="bg-card flex h-12 items-center gap-2 rounded-xl pr-1 pl-4 shadow-suave ring-0 focus-within:ring-3 focus-within:ring-broto/40"
+                className="bg-card shadow-suave focus-within:ring-broto/40 flex h-12 items-center gap-2 rounded-xl pr-1 pl-4 ring-0 focus-within:ring-3"
                 role="search"
             >
                 <Search className="text-muted-foreground size-5 shrink-0" aria-hidden />
@@ -79,9 +88,15 @@ export function BuscaGlobal({ className }: { className?: string }) {
                     inputMode="search"
                     placeholder="Buscar brinco…"
                     aria-label="Buscar animal pelo número do brinco"
-                    className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+                    className="placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent text-base outline-none"
                 />
-                <button type="button" onClick={() => setCamera(true)} className="bg-capim text-mata hover:bg-broto grid size-10 shrink-0 place-items-center rounded-lg transition-colors hover:text-white dark:bg-secondary dark:text-capim" aria-label="Ler brinco com a câmera" title="Ler com a câmera">
+                <button
+                    type="button"
+                    onClick={() => setCamera(true)}
+                    className="bg-capim text-mata hover:bg-broto dark:bg-secondary dark:text-capim grid size-10 shrink-0 place-items-center rounded-lg transition-colors hover:text-white"
+                    aria-label="Ler brinco com a câmera"
+                    title="Ler com a câmera"
+                >
                     <Camera className="size-5" />
                 </button>
             </form>
@@ -91,23 +106,37 @@ export function BuscaGlobal({ className }: { className?: string }) {
                         initial={{ opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
-                        className="bg-popover absolute inset-x-0 top-14 z-50 overflow-hidden rounded-2xl p-1.5 shadow-elevada"
+                        className="bg-popover shadow-elevada absolute inset-x-0 top-14 z-50 overflow-hidden rounded-2xl p-1.5"
                         role="listbox"
                     >
-                        {resultados.length === 0 && <li className="text-muted-foreground px-4 py-3">Nenhum animal com “{termo}”. Pressione Enter para buscar no rebanho.</li>}
+                        {resultados.length === 0 && (
+                            <li className="text-muted-foreground px-4 py-3">Nenhum animal com “{termo}”. Pressione Enter para buscar no rebanho.</li>
+                        )}
                         {resultados.map((r, i) => (
                             <li key={r.id} role="option" aria-selected={i === ativo}>
                                 <button
                                     type="button"
                                     onMouseEnter={() => setAtivo(i)}
                                     onClick={() => ir(r)}
-                                    className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left', i === ativo && 'bg-capim/60 dark:bg-secondary')}
+                                    className={cn(
+                                        'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left',
+                                        i === ativo && 'bg-capim/60 dark:bg-secondary',
+                                    )}
                                 >
-                                    <span className="bg-mata grid h-10 min-w-14 place-items-center rounded-lg px-2 font-bold text-white">{r.brinco}</span>
+                                    <span className="bg-mata grid h-10 min-w-14 place-items-center rounded-lg px-2 font-bold text-white">
+                                        {r.brinco}
+                                    </span>
                                     <span className="min-w-0 flex-1">
                                         <span className="block truncate font-semibold">{r.nome || r.categoria || 'Animal'}</span>
                                         <span className="text-muted-foreground block truncate text-sm">
-                                            {[r.sexo === 'M' ? 'Macho' : 'Fêmea', r.categoria, r.raca, r.brinco_cidasc ? `CIDASC ${r.brinco_cidasc}` : null].filter(Boolean).join(' · ')}
+                                            {[
+                                                r.sexo === 'M' ? 'Macho' : 'Fêmea',
+                                                r.categoria,
+                                                r.raca,
+                                                r.brinco_cidasc ? `CIDASC ${r.brinco_cidasc}` : null,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' · ')}
                                             {r.status !== 'ativo' && ` · ${r.status}`}
                                         </span>
                                     </span>

@@ -24,7 +24,15 @@ export function BotaoFlutuante() {
     return (
         <>
             <AnimatePresence>
-                {aberto && <motion.div className="fixed inset-0 z-40 bg-mata/30 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setAberto(false)} />}
+                {aberto && (
+                    <motion.div
+                        className="bg-mata/30 fixed inset-0 z-40 backdrop-blur-[2px]"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => setAberto(false)}
+                    />
+                )}
             </AnimatePresence>
             <div className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-50 flex flex-col items-end gap-3 lg:right-8 lg:bottom-8">
                 <AnimatePresence>
@@ -36,8 +44,12 @@ export function BotaoFlutuante() {
                                 animate={{ opacity: 1, y: 0, scale: 1, transition: { delay: (acoes.length - i) * 0.04 } }}
                                 exit={{ opacity: 0, y: 10, scale: 0.9 }}
                             >
-                                <Link href={a.href} onClick={() => setAberto(false)} className="bg-card text-mata flex items-center gap-3 rounded-2xl py-2 pr-5 pl-2 text-base font-bold shadow-elevada dark:text-capim">
-                                    <span className="bg-capim grid size-12 place-items-center rounded-xl dark:bg-secondary">{a.icone}</span>
+                                <Link
+                                    href={a.href}
+                                    onClick={() => setAberto(false)}
+                                    className="bg-card text-mata shadow-elevada dark:text-capim flex items-center gap-3 rounded-2xl py-2 pr-5 pl-2 text-base font-bold"
+                                >
+                                    <span className="bg-capim dark:bg-secondary grid size-12 place-items-center rounded-xl">{a.icone}</span>
                                     {a.rotulo}
                                 </Link>
                             </motion.div>
@@ -46,7 +58,10 @@ export function BotaoFlutuante() {
                 <motion.button
                     whileTap={{ scale: 0.92 }}
                     onClick={() => setAberto((v) => !v)}
-                    className={cn('bg-broto grid size-16 place-items-center rounded-2xl text-white shadow-elevada transition-colors', aberto && 'bg-mata')}
+                    className={cn(
+                        'bg-broto shadow-elevada grid size-16 place-items-center rounded-2xl text-white transition-colors',
+                        aberto && 'bg-mata',
+                    )}
                     aria-label={aberto ? 'Fechar ações rápidas' : 'Ações rápidas'}
                     aria-expanded={aberto}
                 >

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Contato;
 use App\Models\Lote;
 use App\Models\Pasto;
+use App\Support\PropriedadeAtual;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -43,7 +44,7 @@ class CadastroController extends Controller
         $d = $request->validate([
             'nome' => ['required', 'string', 'max:80'],
             'descricao' => ['nullable', 'string', 'max:255'],
-            'pasto_id' => ['nullable', Rule::exists('pastos', 'id')->where('propriedade_id', \App\Support\PropriedadeAtual::id())],
+            'pasto_id' => ['nullable', Rule::exists('pastos', 'id')->where('propriedade_id', PropriedadeAtual::id())],
             'ativo' => ['boolean'],
         ], [], ['pasto_id' => 'pasto']);
         $lote?->exists ? $lote->update($d) : Lote::create($d);

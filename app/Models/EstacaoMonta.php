@@ -11,6 +11,8 @@ class EstacaoMonta extends Model
     use PertencePropriedade;
 
     protected $table = 'estacoes_monta';
+
     protected $guarded = ['id'];
+
     protected $casts = ['inicio' => 'date', 'fim' => 'date'];
 }

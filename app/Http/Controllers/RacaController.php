@@ -7,6 +7,7 @@ use App\Support\PropriedadeAtual;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class RacaController extends Controller
@@ -83,7 +84,7 @@ class RacaController extends Controller
 
         $slug = Str::slug($dados['nome']);
         if (Raca::where('slug', $slug)->when($raca, fn ($q) => $q->whereKeyNot($raca->id))->exists()) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['nome' => "Já existe uma raça chamada {$dados['nome']}."]);
+            throw ValidationException::withMessages(['nome' => "Já existe uma raça chamada {$dados['nome']}."]);
         }
         $dados['slug'] = $slug;
 

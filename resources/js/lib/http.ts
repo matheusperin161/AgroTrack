@@ -4,7 +4,10 @@ function xsrf(): string {
     return m ? decodeURIComponent(m[1]) : '';
 }
 
-export async function http<T = unknown>(url: string, opcoes: { method?: string; corpo?: unknown } = {}): Promise<{ ok: boolean; status: number; dados: T }> {
+export async function http<T = unknown>(
+    url: string,
+    opcoes: { method?: string; corpo?: unknown } = {},
+): Promise<{ ok: boolean; status: number; dados: T }> {
     const r = await fetch(url, {
         method: opcoes.method ?? 'GET',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-XSRF-TOKEN': xsrf() },

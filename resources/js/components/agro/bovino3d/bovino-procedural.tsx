@@ -48,15 +48,27 @@ export function BovinoProcedural({ p, animar = true }: { p: ParametrosBovino; an
         if (!p.chifres) return null;
         const lado = (sz: number) => {
             const curva = zebu
-                ? new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0.08 * sz), new THREE.Vector3(0.02, 0.1, 0.13 * sz), new THREE.Vector3(-0.02, 0.2, 0.12 * sz)])
-                : new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0.08 * sz), new THREE.Vector3(0.02, 0.03, 0.2 * sz), new THREE.Vector3(0.08, 0.14, 0.28 * sz)]);
+                ? new THREE.CatmullRomCurve3([
+                      new THREE.Vector3(0, 0, 0.08 * sz),
+                      new THREE.Vector3(0.02, 0.1, 0.13 * sz),
+                      new THREE.Vector3(-0.02, 0.2, 0.12 * sz),
+                  ])
+                : new THREE.CatmullRomCurve3([
+                      new THREE.Vector3(0, 0, 0.08 * sz),
+                      new THREE.Vector3(0.02, 0.03, 0.2 * sz),
+                      new THREE.Vector3(0.08, 0.14, 0.28 * sz),
+                  ]);
             const g = new THREE.TubeGeometry(curva, 12, 0.028, 8, false);
             const pos = g.attributes.position;
             // afina a ponta
             for (let i = 0; i < pos.count; i++) {
                 const t = Math.floor(i / 9) / 12;
                 const c = curva.getPoint(Math.min(t, 1));
-                const v = new THREE.Vector3().fromBufferAttribute(pos, i).sub(c).multiplyScalar(1 - t * 0.75).add(c);
+                const v = new THREE.Vector3()
+                    .fromBufferAttribute(pos, i)
+                    .sub(c)
+                    .multiplyScalar(1 - t * 0.75)
+                    .add(c);
                 pos.setXYZ(i, v.x, v.y, v.z);
             }
             g.computeVertexNormals();
@@ -76,14 +88,29 @@ export function BovinoProcedural({ p, animar = true }: { p: ParametrosBovino; an
         if (corpo.current) corpo.current.scale.y = 1 + Math.sin(t * 1.8) * 0.006; // respiração
     });
 
-    const Esfera = ({ pos, esc, mat, r = 1, seg = 24 }: { pos: [number, number, number]; esc?: [number, number, number]; mat: THREE.Material; r?: number; seg?: number }) => (
+    const Esfera = ({
+        pos,
+        esc,
+        mat,
+        r = 1,
+        seg = 24,
+    }: {
+        pos: [number, number, number];
+        esc?: [number, number, number];
+        mat: THREE.Material;
+        r?: number;
+        seg?: number;
+    }) => (
         <mesh position={pos} scale={esc} material={mat} castShadow receiveShadow>
             <sphereGeometry args={[r, seg, Math.round(seg * 0.75)]} />
         </mesh>
     );
 
     const pernas: [number, number][] = [
-        [0.52, 0.2], [0.52, -0.2], [-0.55, 0.2], [-0.55, -0.2],
+        [0.52, 0.2],
+        [0.52, -0.2],
+        [-0.55, 0.2],
+        [-0.55, -0.2],
     ];
 
     return (
@@ -108,8 +135,21 @@ export function BovinoProcedural({ p, animar = true }: { p: ParametrosBovino; an
                 {/* manchas */}
                 {(p.padrao === 'malhada' || p.padrao === 'pintada') &&
                     (p.padrao === 'malhada'
-                        ? [[0.15, 1.12, 0.31, 0.26], [-0.45, 1.0, -0.3, 0.22], [0.45, 0.95, -0.3, 0.18], [-0.2, 1.25, -0.2, 0.2], [-0.6, 1.2, 0.22, 0.17]]
-                        : [[0.1, 1.1, 0.32, 0.1], [-0.3, 1.0, 0.31, 0.08], [0.4, 1.2, -0.3, 0.09], [-0.5, 1.15, -0.3, 0.1], [0, 0.95, -0.32, 0.08], [0.3, 0.9, 0.3, 0.07]]
+                        ? [
+                              [0.15, 1.12, 0.31, 0.26],
+                              [-0.45, 1.0, -0.3, 0.22],
+                              [0.45, 0.95, -0.3, 0.18],
+                              [-0.2, 1.25, -0.2, 0.2],
+                              [-0.6, 1.2, 0.22, 0.17],
+                          ]
+                        : [
+                              [0.1, 1.1, 0.32, 0.1],
+                              [-0.3, 1.0, 0.31, 0.08],
+                              [0.4, 1.2, -0.3, 0.09],
+                              [-0.5, 1.15, -0.3, 0.1],
+                              [0, 0.95, -0.32, 0.08],
+                              [0.3, 0.9, 0.3, 0.07],
+                          ]
                     ).map(([x, y, z, r], i) => <Esfera key={i} pos={[x, y, z]} esc={[r * 1.3, r, 0.06]} mat={m.branca} seg={16} />)}
                 {/* pescoço */}
                 <mesh position={[0.86, 1.17, 0]} rotation={[0, 0, -0.95]} scale={[1, 1, 0.8]} material={m.pelo} castShadow>
@@ -134,7 +174,14 @@ export function BovinoProcedural({ p, animar = true }: { p: ParametrosBovino; an
                 ))}
                 {/* orelhas: caídas em zebuínos, horizontais em taurinos */}
                 {[1, -1].map((l) => (
-                    <mesh key={l} position={[0.0, zebu ? -0.02 : 0.06, l * 0.17]} rotation={[l * (zebu ? 1.1 : 0.35), 0, zebu ? -0.5 : 0]} scale={zebu ? [0.06, 0.15, 0.03] : [0.05, 0.12, 0.025]} material={caraBranca ? m.pelo : m.pelo} castShadow>
+                    <mesh
+                        key={l}
+                        position={[0.0, zebu ? -0.02 : 0.06, l * 0.17]}
+                        rotation={[l * (zebu ? 1.1 : 0.35), 0, zebu ? -0.5 : 0]}
+                        scale={zebu ? [0.06, 0.15, 0.03] : [0.05, 0.12, 0.025]}
+                        material={caraBranca ? m.pelo : m.pelo}
+                        castShadow
+                    >
                         <sphereGeometry args={[1, 12, 10]} />
                     </mesh>
                 ))}

@@ -10,7 +10,9 @@ class Alerta extends Model
     use PertencePropriedade;
 
     protected $table = 'alertas';
+
     protected $guarded = ['id'];
+
     protected $casts = ['lido_em' => 'datetime'];
 
     public function scopeNaoLidos($q)

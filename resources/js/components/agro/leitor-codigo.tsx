@@ -17,7 +17,14 @@ type Props = {
     modo?: 'brinco' | 'documento';
 };
 
-export function LeitorCodigo({ aberto, onFechar, onLeitura, titulo = 'Ler brinco pela câmera', descricao = 'Aponte a câmera para o QR code ou código de barras do brinco.', modo = 'brinco' }: Props) {
+export function LeitorCodigo({
+    aberto,
+    onFechar,
+    onLeitura,
+    titulo = 'Ler brinco pela câmera',
+    descricao = 'Aponte a câmera para o QR code ou código de barras do brinco.',
+    modo = 'brinco',
+}: Props) {
     const [erro, setErro] = useState<string | null>(null);
     const leitorRef = useRef<{ stop: () => Promise<void>; clear: () => void } | null>(null);
 
@@ -30,7 +37,10 @@ export function LeitorCodigo({ aberto, onFechar, onLeitura, titulo = 'Ler brinco
                 const { Html5Qrcode } = await import('html5-qrcode');
                 await new Promise((r) => setTimeout(r, 50));
                 if (cancelado) return;
-                const leitor = new Html5Qrcode('leitor-codigo-video', { verbose: false, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+                const leitor = new Html5Qrcode('leitor-codigo-video', {
+                    verbose: false,
+                    experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+                });
                 leitorRef.current = leitor as never;
                 await leitor.start(
                     { facingMode: 'environment' },
@@ -52,7 +62,10 @@ export function LeitorCodigo({ aberto, onFechar, onLeitura, titulo = 'Ler brinco
             cancelado = true;
             const l = leitorRef.current;
             leitorRef.current = null;
-            l?.stop().then(() => l.clear()).catch(() => {});
+            l
+                ?.stop()
+                .then(() => l.clear())
+                .catch(() => {});
         };
     }, [aberto, onFechar, onLeitura, modo]);
 

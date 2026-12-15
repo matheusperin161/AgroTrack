@@ -26,7 +26,17 @@ type Props = {
  * /models/racas/{slug}.glb; senão desenha o modelo procedural. Em aparelhos
  * fracos ou com "reduzir animações" ligado, mostra uma ilustração estática.
  */
-export function Bovino3D({ raca, cor, sexo, interativo = true, girar = false, animar = true, cenario = 'neutro', className, estatico = false }: Props) {
+export function Bovino3D({
+    raca,
+    cor,
+    sexo,
+    interativo = true,
+    girar = false,
+    animar = true,
+    cenario = 'neutro',
+    className,
+    estatico = false,
+}: Props) {
     const p: ParametrosBovino = useMemo(() => resolverParametros(raca, { cor: cor ?? undefined, sexo }), [raca, cor, sexo]);
     const ref = useRef<HTMLDivElement>(null);
     const [visivel, setVisivel] = useState(false);
@@ -40,7 +50,15 @@ export function Bovino3D({ raca, cor, sexo, interativo = true, girar = false, an
         return () => io.disconnect();
     }, [usar3D]);
 
-    const imagem = <IlustracaoBoi cor={p.cor} corSecundaria={p.padrao !== 'solida' ? p.corSecundaria : null} cupim={p.cupim} chifres={p.chifres} className="h-full w-full object-contain p-2" />;
+    const imagem = (
+        <IlustracaoBoi
+            cor={p.cor}
+            corSecundaria={p.padrao !== 'solida' ? p.corSecundaria : null}
+            cupim={p.cupim}
+            chifres={p.chifres}
+            className="h-full w-full object-contain p-2"
+        />
+    );
 
     return (
         <div ref={ref} className={cn('relative overflow-hidden', className)}>

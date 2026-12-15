@@ -10,7 +10,9 @@ class Propriedade extends Model
     use HasFactory;
 
     protected $table = 'propriedades';
+
     protected $guarded = ['id'];
+
     protected $casts = [
         'area_ha' => 'decimal:2',
         'cotacao_arroba' => 'decimal:2',

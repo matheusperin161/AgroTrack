@@ -11,7 +11,9 @@ class Lote extends Model
     use HasFactory, PertencePropriedade;
 
     protected $table = 'lotes';
+
     protected $guarded = ['id'];
+
     protected $casts = ['ativo' => 'boolean'];
 
     public function pasto()

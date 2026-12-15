@@ -10,6 +10,8 @@ class Importacao extends Model
     use PertencePropriedade;
 
     protected $table = 'importacoes';
+
     protected $guarded = ['id'];
+
     protected $casts = ['cabecalhos' => 'array', 'mapeamento' => 'array'];
 }

@@ -11,7 +11,9 @@ class Aplicacao extends Model
     use Auditavel, PertencePropriedade;
 
     protected $table = 'aplicacoes';
+
     protected $guarded = ['id'];
+
     protected $casts = ['data' => 'date', 'carencia_ate' => 'date', 'dose' => 'float', 'custo' => 'float'];
 
     public function animal()

@@ -11,10 +11,18 @@ export function Etapas({ etapas, atual, onIr }: { etapas: string[]; atual: numbe
                         type="button"
                         disabled={!onIr || i > atual}
                         onClick={() => onIr?.(i)}
-                        className={cn('flex min-h-12 items-center gap-2 rounded-xl text-left font-semibold', i <= atual ? 'text-mata dark:text-capim' : 'text-muted-foreground')}
+                        className={cn(
+                            'flex min-h-12 items-center gap-2 rounded-xl text-left font-semibold',
+                            i <= atual ? 'text-mata dark:text-capim' : 'text-muted-foreground',
+                        )}
                         aria-current={i === atual ? 'step' : undefined}
                     >
-                        <span className={cn('grid size-9 shrink-0 place-items-center rounded-full text-sm font-extrabold transition-colors', i < atual ? 'bg-broto text-white' : i === atual ? 'bg-mata text-white dark:bg-capim dark:text-mata' : 'bg-muted')}>
+                        <span
+                            className={cn(
+                                'grid size-9 shrink-0 place-items-center rounded-full text-sm font-extrabold transition-colors',
+                                i < atual ? 'bg-broto text-white' : i === atual ? 'bg-mata dark:bg-capim dark:text-mata text-white' : 'bg-muted',
+                            )}
+                        >
                             {i < atual ? <Check className="size-5" /> : i + 1}
                         </span>
                         <span className={cn('hidden sm:inline', i !== atual && 'hidden md:inline')}>{e}</span>

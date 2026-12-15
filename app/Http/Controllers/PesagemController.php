@@ -8,6 +8,7 @@ use App\Models\Pasto;
 use App\Models\Pesagem;
 use App\Services\Desempenho;
 use App\Support\PropriedadeAtual;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -23,7 +24,7 @@ class PesagemController extends Controller
 
         $ranking = $gmds->sortByDesc('gmd')->values()->map(fn ($g) => $g + [
             'arrobas' => Desempenho::arrobas($g['peso_atual']),
-            'projecao' => Desempenho::projecaoAbate($g['peso_atual'], $g['gmd'], $meta, \Carbon\Carbon::parse($g['data_atual'])),
+            'projecao' => Desempenho::projecaoAbate($g['peso_atual'], $g['gmd'], $meta, Carbon::parse($g['data_atual'])),
         ]);
 
         $recentes = Pesagem::with('animal:id,brinco,nome')
@@ -103,7 +104,7 @@ class PesagemController extends Controller
 
         $animal = Animal::with('ultimaPesagem')->findOrFail($dados['animal_id']);
         $anterior = $animal->ultimaPesagem;
-        $data = \Carbon\Carbon::parse($dados['data'] ?? today());
+        $data = Carbon::parse($dados['data'] ?? today());
 
         $p = Pesagem::create($dados + ['data' => $data, 'tipo' => $dados['tipo'] ?? 'rotina', 'fonte' => $dados['fonte'] ?? 'manual', 'user_id' => $request->user()->id]);
 

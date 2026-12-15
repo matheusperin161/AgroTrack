@@ -11,7 +11,9 @@ class Pasto extends Model
     use HasFactory, PertencePropriedade;
 
     protected $table = 'pastos';
+
     protected $guarded = ['id'];
+
     protected $casts = ['ativo' => 'boolean', 'area_ha' => 'float', 'capacidade_ua' => 'float'];
 
     public function animais()

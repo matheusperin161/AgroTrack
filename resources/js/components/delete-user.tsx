@@ -46,9 +46,7 @@ export default function DeleteUser() {
                     </DialogTrigger>
                     <DialogContent>
                         <DialogTitle>Tem certeza que deseja excluir sua conta?</DialogTitle>
-                        <DialogDescription>
-                            Todos os seus dados serão apagados para sempre. Digite sua senha para confirmar.
-                        </DialogDescription>
+                        <DialogDescription>Todos os seus dados serão apagados para sempre. Digite sua senha para confirmar.</DialogDescription>
                         <form className="space-y-6" onSubmit={deleteUser}>
                             <div className="grid gap-2">
                                 <Label htmlFor="password" className="sr-only">

@@ -1,9 +1,18 @@
 import { ItemSequencia, Sequencia } from '@/components/agro/animacoes';
-import { IconeBalanca, IconeCaixa, IconeCeleiro, IconeDna, IconeFerramentas, IconeGrafico, IconeMoeda, IconePrancheta, IconeSeringa } from '@/components/agro/icones';
+import {
+    IconeBalanca,
+    IconeCaixa,
+    IconeCeleiro,
+    IconeDna,
+    IconeFerramentas,
+    IconeGrafico,
+    IconePrancheta,
+    IconeSeringa,
+} from '@/components/agro/icones';
 import AppLayout from '@/layouts/app-layout';
 import type { SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Bell, History, LogOut, Receipt, Upload, UserRound, Users, Baby } from 'lucide-react';
+import { Baby, Bell, History, LogOut, Receipt, Upload, UserRound, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export default function Mais() {
@@ -32,15 +41,27 @@ export default function Mais() {
             <Sequencia className="grid grid-cols-3 gap-3 sm:grid-cols-4" atraso={0.03}>
                 {itens.map((i) => (
                     <ItemSequencia key={i.rotulo} whileTap={{ scale: 0.95 }}>
-                        <Link href={i.href} className="cartao relative flex aspect-square flex-col items-center justify-center gap-2 p-2 text-center text-sm font-bold">
-                            <span className="bg-capim text-mata grid size-14 place-items-center rounded-2xl dark:bg-secondary dark:text-capim [&_svg]:size-7">{i.icone}</span>
+                        <Link
+                            href={i.href}
+                            className="cartao relative flex aspect-square flex-col items-center justify-center gap-2 p-2 text-center text-sm font-bold"
+                        >
+                            <span className="bg-capim text-mata dark:bg-secondary dark:text-capim grid size-14 place-items-center rounded-2xl [&_svg]:size-7">
+                                {i.icone}
+                            </span>
                             {i.rotulo}
                             {!!i.selo && <span className="bg-terra absolute top-2 right-2 rounded-full px-2 text-xs text-white">{i.selo}</span>}
                         </Link>
                     </ItemSequencia>
                 ))}
             </Sequencia>
-            <Link method="post" href={route('logout')} as="button" className="text-terra mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl font-bold"><LogOut className="size-5" /> Sair</Link>
+            <Link
+                method="post"
+                href={route('logout')}
+                as="button"
+                className="text-terra mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl font-bold"
+            >
+                <LogOut className="size-5" /> Sair
+            </Link>
         </AppLayout>
     );
 }

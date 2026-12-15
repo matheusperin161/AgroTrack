@@ -10,7 +10,9 @@ class Pendencia extends Model
     use PertencePropriedade;
 
     protected $table = 'pendencias';
+
     protected $guarded = ['id'];
+
     protected $casts = ['data_prevista' => 'date', 'feita_em' => 'datetime'];
 
     public function animal()

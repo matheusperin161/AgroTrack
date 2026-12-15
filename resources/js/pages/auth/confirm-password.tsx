@@ -23,10 +23,7 @@ export default function ConfirmPassword() {
     };
 
     return (
-        <AuthLayout
-            title="Confirme sua senha"
-            description="Esta é uma área protegida. Confirme sua senha para continuar."
-        >
+        <AuthLayout title="Confirme sua senha" description="Esta é uma área protegida. Confirme sua senha para continuar.">
             <Head title="Confirmar senha" />
 
             <form onSubmit={submit}>

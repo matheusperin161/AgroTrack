@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class PastoOcupacao extends Model
 {
     protected $table = 'pasto_ocupacoes';
+
     protected $guarded = ['id'];
+
     protected $casts = ['entrada' => 'date', 'saida' => 'date'];
 
     public function pasto()

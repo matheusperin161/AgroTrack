@@ -9,7 +9,11 @@ import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 export default function Login({ status, canResetPassword }: { status?: string; canResetPassword: boolean }) {
-    const { data, setData, post, processing, errors, reset } = useForm<{ email: string; password: string; remember: boolean }>({ email: '', password: '', remember: false });
+    const { data, setData, post, processing, errors, reset } = useForm<{ email: string; password: string; remember: boolean }>({
+        email: '',
+        password: '',
+        remember: false,
+    });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -22,14 +26,31 @@ export default function Login({ status, canResetPassword }: { status?: string; c
             {status && <div className="bg-capim text-mata mb-4 rounded-xl px-4 py-3 font-semibold">{status}</div>}
             <form className="space-y-5" onSubmit={submit}>
                 <Campo rotulo="E-mail" id="email" erro={errors.email}>
-                    <Input id="email" type="email" required autoFocus autoComplete="email" inputMode="email" value={data.email} onChange={(e) => setData('email', e.target.value)} placeholder="seu@email.com" />
+                    <Input
+                        id="email"
+                        type="email"
+                        required
+                        autoFocus
+                        autoComplete="email"
+                        inputMode="email"
+                        value={data.email}
+                        onChange={(e) => setData('email', e.target.value)}
+                        placeholder="seu@email.com"
+                    />
                 </Campo>
                 <Campo rotulo="Senha" id="password" erro={errors.password}>
-                    <Input id="password" type="password" required autoComplete="current-password" value={data.password} onChange={(e) => setData('password', e.target.value)} />
+                    <Input
+                        id="password"
+                        type="password"
+                        required
+                        autoComplete="current-password"
+                        value={data.password}
+                        onChange={(e) => setData('password', e.target.value)}
+                    />
                 </Campo>
                 <div className="flex items-center justify-between gap-3">
                     <label className="flex min-h-12 items-center gap-3 font-medium">
-                        <Checkbox id="remember" checked={data.remember} onCheckedChange={(v) => setData("remember", v === true)} className="size-6" />
+                        <Checkbox id="remember" checked={data.remember} onCheckedChange={(v) => setData('remember', v === true)} className="size-6" />
                         Manter conectado
                     </label>
                     {canResetPassword && (

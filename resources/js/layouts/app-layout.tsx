@@ -2,16 +2,33 @@ import { Avisos } from '@/components/agro/avisos';
 import { BotaoFlutuante } from '@/components/agro/botao-flutuante';
 import { BuscaGlobal } from '@/components/agro/busca-global';
 import {
-    IconeBalanca, IconeBoi, IconeCaixa, IconeCasa, IconeCeleiro, IconeDna, IconeFerramentas, IconeGrafico, IconeMoeda, IconePrancheta, IconeSeringa,
+    IconeBalanca,
+    IconeBoi,
+    IconeCaixa,
+    IconeCasa,
+    IconeCeleiro,
+    IconeDna,
+    IconeFerramentas,
+    IconeGrafico,
+    IconeMoeda,
+    IconePrancheta,
+    IconeSeringa,
 } from '@/components/agro/icones';
 import { Logo } from '@/components/agro/logo';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Baby, Bell, ChevronsUpDown, LayoutGrid, LogOut, Moon, Plus, Settings, Sun, Upload, Receipt, Users } from 'lucide-react';
+import { Baby, Bell, ChevronsUpDown, LayoutGrid, LogOut, Moon, Plus, Receipt, Settings, Sun, Upload, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 type Item = { rotulo: string; href: string; icone: ReactNode; prefixo: string[]; selo?: number; emBreve?: boolean };
@@ -33,7 +50,13 @@ function useNavegacao() {
         {
             titulo: 'Manejo',
             itens: [
-                { rotulo: 'O que falta fazer', href: route('sanidade.pendencias'), icone: <IconePrancheta />, prefixo: ['/manejo/o-que-falta'], selo: contadores?.pendencias_atrasadas },
+                {
+                    rotulo: 'O que falta fazer',
+                    href: route('sanidade.pendencias'),
+                    icone: <IconePrancheta />,
+                    prefixo: ['/manejo/o-que-falta'],
+                    selo: contadores?.pendencias_atrasadas,
+                },
                 { rotulo: 'Sanidade', href: route('sanidade.index'), icone: <IconeSeringa />, prefixo: ['/manejo/registrar', '/manejo/protocolos'] },
                 { rotulo: 'Estoque', href: route('estoque.index'), icone: <IconeCaixa />, prefixo: ['/estoque'] },
             ],
@@ -93,11 +116,25 @@ function MenuLateral() {
                                             )}
                                             aria-current={on ? 'page' : undefined}
                                         >
-                                            {on && <motion.span layoutId="menu-ativo" className="bg-broto absolute inset-0 rounded-xl" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
+                                            {on && (
+                                                <motion.span
+                                                    layoutId="menu-ativo"
+                                                    className="bg-broto absolute inset-0 rounded-xl"
+                                                    transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+                                                />
+                                            )}
                                             <span className="relative [&>svg]:size-6">{i.icone}</span>
                                             <span className="relative flex-1">{i.rotulo}</span>
-                                            {!!i.selo && <span className="bg-terra relative rounded-full px-2 py-0.5 text-xs font-bold text-white">{i.selo}</span>}
-                                            {i.emBreve && <span className="relative rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase">Em breve</span>}
+                                            {!!i.selo && (
+                                                <span className="bg-terra relative rounded-full px-2 py-0.5 text-xs font-bold text-white">
+                                                    {i.selo}
+                                                </span>
+                                            )}
+                                            {i.emBreve && (
+                                                <span className="relative rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase">
+                                                    Em breve
+                                                </span>
+                                            )}
                                         </Link>
                                     </li>
                                 );
@@ -118,7 +155,7 @@ function SeletorPropriedade({ mobile = false }: { mobile?: boolean }) {
             <DropdownMenuTrigger
                 className={cn(
                     'flex min-h-12 items-center gap-2 rounded-xl text-left',
-                    mobile ? 'bg-card px-3 shadow-suave' : 'bg-sidebar-accent/70 hover:bg-sidebar-accent mx-4 px-4 text-white',
+                    mobile ? 'bg-card shadow-suave px-3' : 'bg-sidebar-accent/70 hover:bg-sidebar-accent mx-4 px-4 text-white',
                 )}
             >
                 <IconeCeleiro className={cn('size-5 shrink-0', mobile ? 'text-broto' : 'text-broto')} />
@@ -128,7 +165,11 @@ function SeletorPropriedade({ mobile = false }: { mobile?: boolean }) {
             <DropdownMenuContent className="w-64 rounded-xl" align="start">
                 <DropdownMenuLabel>Suas propriedades</DropdownMenuLabel>
                 {propriedades.map((p) => (
-                    <DropdownMenuItem key={p.id} className="min-h-11 text-base" onSelect={() => p.id !== propriedade?.id && router.post(route('propriedade.trocar', p.id))}>
+                    <DropdownMenuItem
+                        key={p.id}
+                        className="min-h-11 text-base"
+                        onSelect={() => p.id !== propriedade?.id && router.post(route('propriedade.trocar', p.id))}
+                    >
                         <IconeCeleiro className="text-broto" /> {p.nome} {p.id === propriedade?.id && '✓'}
                     </DropdownMenuItem>
                 ))}
@@ -154,7 +195,9 @@ function MenuUsuario({ nome }: { nome: string }) {
         <div className="border-sidebar-border flex items-center gap-2 border-t p-4">
             <DropdownMenu>
                 <DropdownMenuTrigger className="hover:bg-sidebar-accent flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-left">
-                    <span className="bg-broto text-mata grid size-10 shrink-0 place-items-center rounded-full font-extrabold">{nome.charAt(0).toUpperCase()}</span>
+                    <span className="bg-broto text-mata grid size-10 shrink-0 place-items-center rounded-full font-extrabold">
+                        {nome.charAt(0).toUpperCase()}
+                    </span>
                     <span className="truncate font-semibold text-white">{nome}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56 rounded-xl" side="top" align="start">
@@ -186,23 +229,58 @@ function BarraInferior() {
     const { url, props } = usePage<SharedData>();
     const itens = [
         { rotulo: 'Início', href: route('dashboard'), icone: <IconeCasa />, prefixo: ['/inicio'] },
-        { rotulo: 'Rebanho', href: route('animais.index'), icone: <IconeBoi />, prefixo: ['/rebanho', '/pesagens', '/racas', '/importar', '/reproducao'] },
-        { rotulo: 'Manejo', href: route('sanidade.pendencias'), icone: <IconeSeringa />, prefixo: ['/manejo', '/estoque'], selo: props.contadores?.pendencias_atrasadas },
+        {
+            rotulo: 'Rebanho',
+            href: route('animais.index'),
+            icone: <IconeBoi />,
+            prefixo: ['/rebanho', '/pesagens', '/racas', '/importar', '/reproducao'],
+        },
+        {
+            rotulo: 'Manejo',
+            href: route('sanidade.pendencias'),
+            icone: <IconeSeringa />,
+            prefixo: ['/manejo', '/estoque'],
+            selo: props.contadores?.pendencias_atrasadas,
+        },
         { rotulo: 'Vendas', href: route('vendas.index'), icone: <IconeMoeda />, prefixo: ['/vendas'] },
-        { rotulo: 'Mais', href: route('mais'), icone: <LayoutGrid className="size-6" />, prefixo: ['/mais', '/cadastros', '/configuracoes', '/relatorios', '/alertas', '/settings', '/despesas', '/funcionarios'] },
+        {
+            rotulo: 'Mais',
+            href: route('mais'),
+            icone: <LayoutGrid className="size-6" />,
+            prefixo: ['/mais', '/cadastros', '/configuracoes', '/relatorios', '/alertas', '/settings', '/despesas', '/funcionarios'],
+        },
     ];
     return (
-        <nav className="bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Menu principal">
+        <nav
+            className="bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+            aria-label="Menu principal"
+        >
             <ul className="grid grid-cols-5">
                 {itens.map((i) => {
                     const on = ativo(url, i.prefixo);
                     return (
                         <li key={i.rotulo}>
-                            <Link href={i.href} className={cn('relative flex h-16 flex-col items-center justify-center gap-0.5 text-xs font-bold', on ? 'text-mata dark:text-broto' : 'text-muted-foreground')} aria-current={on ? 'page' : undefined}>
-                                {on && <motion.span layoutId="barra-ativa" className="bg-capim absolute top-1.5 h-9 w-14 rounded-full dark:bg-secondary" />}
+                            <Link
+                                href={i.href}
+                                className={cn(
+                                    'relative flex h-16 flex-col items-center justify-center gap-0.5 text-xs font-bold',
+                                    on ? 'text-mata dark:text-broto' : 'text-muted-foreground',
+                                )}
+                                aria-current={on ? 'page' : undefined}
+                            >
+                                {on && (
+                                    <motion.span
+                                        layoutId="barra-ativa"
+                                        className="bg-capim dark:bg-secondary absolute top-1.5 h-9 w-14 rounded-full"
+                                    />
+                                )}
                                 <span className="relative [&>svg]:size-6">{i.icone}</span>
                                 <span className="relative">{i.rotulo}</span>
-                                {!!i.selo && <span className="bg-terra absolute top-1.5 right-[calc(50%-1.6rem)] grid min-w-5 place-items-center rounded-full px-1 text-[10px] text-white">{i.selo}</span>}
+                                {!!i.selo && (
+                                    <span className="bg-terra absolute top-1.5 right-[calc(50%-1.6rem)] grid min-w-5 place-items-center rounded-full px-1 text-[10px] text-white">
+                                        {i.selo}
+                                    </span>
+                                )}
                             </Link>
                         </li>
                     );
@@ -224,10 +302,18 @@ function BarraTopo() {
                 <div className="hidden sm:block lg:hidden">
                     <SeletorPropriedade mobile />
                 </div>
-                <Link href={route('alertas')} className="bg-card text-mata relative grid size-12 shrink-0 place-items-center rounded-xl shadow-suave dark:text-capim" aria-label={`Alertas${contadores?.alertas ? `: ${contadores.alertas} não lidos` : ''}`}>
+                <Link
+                    href={route('alertas')}
+                    className="bg-card text-mata shadow-suave dark:text-capim relative grid size-12 shrink-0 place-items-center rounded-xl"
+                    aria-label={`Alertas${contadores?.alertas ? `: ${contadores.alertas} não lidos` : ''}`}
+                >
                     <Bell className="size-5" />
                     {!!contadores?.alertas && (
-                        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="bg-terra absolute -top-1 -right-1 grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold text-white">
+                        <motion.span
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            className="bg-terra absolute -top-1 -right-1 grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold text-white"
+                        >
                             {contadores.alertas}
                         </motion.span>
                     )}
@@ -251,7 +337,10 @@ export default function AppLayout({ children, semBotao = false, largura = 'norma
 
     return (
         <div className="min-h-dvh">
-            <a href="#conteudo" className="bg-broto sr-only z-[60] rounded-xl px-4 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+            <a
+                href="#conteudo"
+                className="bg-broto sr-only z-[60] rounded-xl px-4 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+            >
                 Pular para o conteúdo
             </a>
             <MenuLateral />

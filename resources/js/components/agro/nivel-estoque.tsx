@@ -10,8 +10,21 @@ export function NivelEstoque({ saldo: s, minimo: m, className }: { saldo: number
     const pctMin = minimo > 0 ? Math.min(100, (minimo / referencia) * 100) : null;
     const tom = saldo <= 0 ? 'bg-terra' : minimo > 0 && saldo < minimo ? 'bg-sol' : 'bg-broto';
     return (
-        <div className={cn('bg-muted relative h-3 overflow-hidden rounded-full', className)} role="meter" aria-valuenow={saldo} aria-valuemin={0} aria-valuemax={referencia} aria-label="Nível do estoque">
-            <motion.div className={cn('h-full rounded-full', tom)} initial={{ width: 0 }} whileInView={{ width: `${pct}%` }} viewport={{ once: true }} transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }} />
+        <div
+            className={cn('bg-muted relative h-3 overflow-hidden rounded-full', className)}
+            role="meter"
+            aria-valuenow={saldo}
+            aria-valuemin={0}
+            aria-valuemax={referencia}
+            aria-label="Nível do estoque"
+        >
+            <motion.div
+                className={cn('h-full rounded-full', tom)}
+                initial={{ width: 0 }}
+                whileInView={{ width: `${pct}%` }}
+                viewport={{ once: true }}
+                transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            />
             {pctMin !== null && <span className="bg-mata/60 absolute top-0 h-full w-0.5" style={{ left: `${pctMin}%` }} title="Estoque mínimo" />}
         </div>
     );

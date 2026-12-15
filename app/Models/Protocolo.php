@@ -10,7 +10,9 @@ class Protocolo extends Model
     use PertencePropriedade;
 
     protected $table = 'protocolos';
+
     protected $guarded = ['id', 'propriedade_id'];
+
     protected $casts = ['ativo' => 'boolean'];
 
     public function produto()

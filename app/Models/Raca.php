@@ -13,7 +13,9 @@ class Raca extends Model
     use HasFactory;
 
     protected $table = 'racas';
+
     protected $guarded = ['id'];
+
     protected $casts = [
         'tem_cupim' => 'boolean',
         'tem_chifres' => 'boolean',
@@ -22,6 +24,7 @@ class Raca extends Model
         'peso_femea_kg' => 'float',
         'escala_porte' => 'float',
     ];
+
     protected $appends = ['modelo_url'];
 
     protected static function booted(): void

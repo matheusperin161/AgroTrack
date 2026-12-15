@@ -4,8 +4,26 @@ import { AlertTriangle } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /** Confirmação clara antes de excluir/ações sensíveis. */
-export function Confirmar({ aberto, onFechar, onConfirmar, titulo, texto, rotuloConfirmar = 'Sim, excluir', perigo = true, carregando, children }: {
-    aberto: boolean; onFechar: () => void; onConfirmar: () => void; titulo: string; texto?: ReactNode; rotuloConfirmar?: string; perigo?: boolean; carregando?: boolean; children?: ReactNode;
+export function Confirmar({
+    aberto,
+    onFechar,
+    onConfirmar,
+    titulo,
+    texto,
+    rotuloConfirmar = 'Sim, excluir',
+    perigo = true,
+    carregando,
+    children,
+}: {
+    aberto: boolean;
+    onFechar: () => void;
+    onConfirmar: () => void;
+    titulo: string;
+    texto?: ReactNode;
+    rotuloConfirmar?: string;
+    perigo?: boolean;
+    carregando?: boolean;
+    children?: ReactNode;
 }) {
     return (
         <Dialog open={aberto} onOpenChange={(v) => !v && onFechar()}>
@@ -19,8 +37,12 @@ export function Confirmar({ aberto, onFechar, onConfirmar, titulo, texto, rotulo
                 </DialogHeader>
                 {children}
                 <DialogFooter className="gap-2 sm:gap-2">
-                    <Button variant="outline" onClick={onFechar}>Cancelar</Button>
-                    <Button onClick={onConfirmar} disabled={carregando} className={perigo ? 'bg-terra hover:bg-terra/90 text-white' : ''}>{rotuloConfirmar}</Button>
+                    <Button variant="outline" onClick={onFechar}>
+                        Cancelar
+                    </Button>
+                    <Button onClick={onConfirmar} disabled={carregando} className={perigo ? 'bg-terra hover:bg-terra/90 text-white' : ''}>
+                        {rotuloConfirmar}
+                    </Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
