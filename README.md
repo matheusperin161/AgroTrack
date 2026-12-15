@@ -183,6 +183,21 @@ Há um **modelo de planilha** para baixar na própria tela, com uma aba explican
 - **Funcionários:** cadastro com função, contrato (mensal, diarista, temporário), salário e dia de pagamento. Cada pagamento (salário, vale, diárias, 13º, férias) vira despesa em *Mão de obra*.
 - Listas longas usam paginação simples: o banco busca só a página pedida mais 1 registro, sem contar a tabela inteira.
 
+## Reprodução
+
+- **Inseminar:** IATF, IA no cio ou monta natural, de uma vaca ou do lote inteiro. Registra sêmen (touro/partida e raça), protocolo, inseminador e escore; pode baixar as doses do estoque (categoria *Sêmen*).
+- **Previsões:** retorno de cio (18 a 24 dias), toque (30 dias) e parto. A gestação é a média entre a raça da vaca e a do sêmen/touro (zebuínos 292, taurinos 283, sintéticos 287 dias; dá para fixar em cada raça). No toque, informar os dias de gestação ajusta a data do parto.
+- **Depois do parto:** a vaca descansa 45 dias e deve emprenhar até 85 dias após parir (um bezerro por ano). Novilhas ficam aptas aos 14 meses. Tudo ajustável no `.env` (`AGROTRACK_DIAS_TOQUE`, `AGROTRACK_ESPERA_POS_PARTO`, `AGROTRACK_META_PRENHEZ`, `AGROTRACK_IDADE_NOVILHA`).
+- **Parto:** cria o bezerro já ligado à mãe e ao pai (se o touro é da fazenda), com a raça do cruzamento e o peso ao nascer.
+- Agenda dos próximos 30 dias, calendário de nascimentos, taxa de prenhez, concepção na IA e intervalo entre partos. Alertas avisam toques atrasados e partos chegando.
+
+## Segurança
+
+- Cada login gera um **token único de 64 caracteres** para aquele aparelho (só o hash HMAC-SHA256 fica no banco). Ele expira (padrão 12 h, `AGROTRACK_TOKEN_HORAS`) e é cancelado ao sair. Sem token válido, a sessão cai.
+- Em **Configurações → Segurança** você vê os aparelhos conectados, desconecta qualquer um e cria tokens de API. Trocar a senha desconecta os outros aparelhos.
+- **API** em `/api/v1` (`eu`, `animais`, `animais/{brinco}`, `POST pesagens`): exige `Authorization: Bearer <token de 64 caracteres>`, vale só para a fazenda em que o token foi criado e tem limite de 60 requisições por minuto.
+- Cabeçalhos de segurança (X-Frame-Options, nosniff, Referrer-Policy, HSTS em https).
+
 ## CIDASC / SIGEN+
 
 - Em **Relatórios** há a *Atualização de rebanho* por faixa etária e sexo (0–12, 13–24, 25–36 e mais de 36 meses), em Excel e PDF, para lançar no SIGEN+.

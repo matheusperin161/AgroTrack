@@ -3,6 +3,7 @@ import { Bovino3D } from '@/components/agro/bovino3d';
 import { EstadoVazio } from '@/components/agro/estado-vazio';
 import { IconeBalanca, IconeBoi, IconeCaixa, IconeGrafico, IconeMoeda, IconePrancheta } from '@/components/agro/icones';
 import { Indicador } from '@/components/agro/indicador';
+import { PainelFinanceiro, type Financeiro } from '@/components/agro/painel-financeiro';
 import { NumeroAnimado } from '@/components/agro/numero-animado';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -11,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { AlertTriangle, ChevronRight, Info, Upload } from 'lucide-react';
+import { AlertTriangle, Baby, CalendarHeart, ChevronRight, HeartPulse, Info, Stethoscope, Syringe, Upload } from 'lucide-react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 type Props = {
@@ -24,6 +25,10 @@ type Props = {
     pendencias: { titulo: string; data: string; qtd: number; atrasada: boolean }[];
     alertas: { id: number; tipo: string; nivel: string; titulo: string; mensagem: string; link: string | null }[];
     vazio: boolean;
+    periodo: string;
+    periodos: Record<string, string>;
+    financeiro: Financeiro;
+    reproducao: { prenhes: number; inseminadas: number; partos_30d: number; aptas: number; proximo_parto: string | null };
 };
 
 function saudacao() {
@@ -31,7 +36,7 @@ function saudacao() {
     return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
 }
 
-export default function Dashboard({ indicadores: i, porCategoria, evolucao, pendencias, alertas, vazio }: Props) {
+export default function Dashboard({ indicadores: i, porCategoria, evolucao, pendencias, alertas, vazio, periodo, periodos, financeiro, reproducao: r }: Props) {
     const { auth, propriedade } = usePage<SharedData>().props;
     const primeiroNome = auth.user.name.split(' ')[0];
 
@@ -83,6 +88,8 @@ export default function Dashboard({ indicadores: i, porCategoria, evolucao, pend
                     icone={<IconeMoeda />}
                 />
             </Sequencia>
+
+            <PainelFinanceiro f={financeiro} periodo={periodo} periodos={periodos} />
 
             <div className="mt-6 grid gap-6 lg:grid-cols-3">
                 {/* Pendências da semana */}
@@ -172,9 +179,22 @@ export default function Dashboard({ indicadores: i, porCategoria, evolucao, pend
                 </section>
             </div>
 
+            <section className="mt-6">
+                <div className="mb-3 flex items-center justify-between">
+                    <h2 className="flex items-center gap-2 text-xl font-bold"><HeartPulse className="text-broto" /> Reprodução</h2>
+                    <Link href={route('reproducao.index')} className="text-broto-600 flex min-h-12 items-center font-bold">Abrir <ChevronRight className="size-5" /></Link>
+                </div>
+                <Sequencia className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                    <Indicador tom="mata" rotulo="Vacas prenhes" valor={<NumeroAnimado valor={r.prenhes} />} detalhe={r.proximo_parto ? `Próximo parto ${fData(r.proximo_parto)}` : 'Nenhum parto previsto'} icone={<CalendarHeart />} />
+                    <Indicador rotulo="Partos em 30 dias" valor={<NumeroAnimado valor={r.partos_30d} />} detalhe="prepare o piquete maternidade" icone={<Baby />} />
+                    <Indicador tom={r.inseminadas ? 'aviso' : 'branco'} rotulo="Aguardando toque" valor={<NumeroAnimado valor={r.inseminadas} />} detalhe="inseminadas sem diagnóstico" icone={<Stethoscope />} />
+                    <Indicador tom="capim" rotulo="Prontas para inseminar" valor={<NumeroAnimado valor={r.aptas} />} detalhe={<Link href={route('reproducao.index', { situacao: 'aptas' })} className="font-semibold underline">Ver quais</Link>} icone={<Syringe />} />
+                </Sequencia>
+            </section>
+
             <Sequencia className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4">
                 <Indicador rotulo="Valor em estoque" valor={<NumeroAnimado valor={i.valor_estoque} formatar={(n) => moeda(n, 0)} />} detalhe={<Link href={route('estoque.index')} className="font-semibold underline">Ver estoque</Link>} icone={<IconeCaixa />} />
-                <Indicador rotulo="Vendas do mês" valor={moeda(i.vendas_mes, 0)} detalhe="Módulo de vendas chega na próxima fase" icone={<IconeMoeda />} />
+                <Indicador rotulo="Vendas do mês" valor={<NumeroAnimado valor={i.vendas_mes} formatar={(n) => moeda(n, 0)} />} detalhe={<Link href={route('vendas.index')} className="font-semibold underline">Ver vendas</Link>} icone={<IconeMoeda />} />
             </Sequencia>
         </AppLayout>
     );

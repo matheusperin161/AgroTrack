@@ -20,6 +20,8 @@ class Produto extends Model
         'racao' => 'Ração',
         'suplemento' => 'Suplemento',
         'silagem' => 'Silagem',
+        'semen' => 'Sêmen',
+        'reproducao' => 'Hormônios / protocolo IATF',
         'outros' => 'Outros',
     ];
 
@@ -45,7 +47,9 @@ class Produto extends Model
     ];
 
     protected $table = 'produtos';
+
     protected $guarded = ['id', 'propriedade_id'];
+
     protected $casts = [
         'ativo' => 'boolean',
         'estoque_minimo' => 'float',

@@ -15,6 +15,7 @@ class Financeiro
         'vacina' => 'Medicamentos e vacinas', 'vermifugo' => 'Medicamentos e vacinas', 'antibiotico' => 'Medicamentos e vacinas',
         'sal_mineral' => 'Alimentação (ração, sal, silagem)', 'racao' => 'Alimentação (ração, sal, silagem)',
         'suplemento' => 'Alimentação (ração, sal, silagem)', 'silagem' => 'Alimentação (ração, sal, silagem)',
+        'semen' => 'Reprodução (sêmen, protocolos)', 'reproducao' => 'Reprodução (sêmen, protocolos)',
         'outros' => 'Outras despesas',
     ];
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Settings\SegurancaController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -11,6 +12,11 @@ Route::middleware('auth')->group(function () {
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('settings/seguranca', [SegurancaController::class, 'edit'])->name('seguranca.edit');
+    Route::post('settings/seguranca/tokens', [SegurancaController::class, 'criarToken'])->middleware('throttle:10,1')->name('seguranca.tokens.store');
+    Route::delete('settings/seguranca/tokens/{token}', [SegurancaController::class, 'revogar'])->name('seguranca.tokens.destroy');
+    Route::post('settings/seguranca/sair-outros', [SegurancaController::class, 'sairOutros'])->name('seguranca.sair-outros');
 
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('settings/password', [PasswordController::class, 'update'])->name('password.update');

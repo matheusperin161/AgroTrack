@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Bell, ChevronsUpDown, LayoutGrid, LogOut, Moon, Plus, Settings, Sun, Upload, Receipt, Users } from 'lucide-react';
+import { Baby, Bell, ChevronsUpDown, LayoutGrid, LogOut, Moon, Plus, Settings, Sun, Upload, Receipt, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 type Item = { rotulo: string; href: string; icone: ReactNode; prefixo: string[]; selo?: number; emBreve?: boolean };
@@ -25,6 +25,7 @@ function useNavegacao() {
             itens: [
                 { rotulo: 'Animais', href: route('animais.index'), icone: <IconeBoi />, prefixo: ['/rebanho'] },
                 { rotulo: 'Pesagens', href: route('pesagens.index'), icone: <IconeBalanca />, prefixo: ['/pesagens'] },
+                { rotulo: 'Reprodução', href: route('reproducao.index'), icone: <Baby className="size-6" />, prefixo: ['/reproducao'] },
                 { rotulo: 'Raças', href: route('racas.index'), icone: <IconeDna />, prefixo: ['/racas'] },
                 { rotulo: 'Importar planilha', href: route('importacao.create'), icone: <Upload className="size-6" />, prefixo: ['/importar'] },
             ],
@@ -185,7 +186,7 @@ function BarraInferior() {
     const { url, props } = usePage<SharedData>();
     const itens = [
         { rotulo: 'Início', href: route('dashboard'), icone: <IconeCasa />, prefixo: ['/inicio'] },
-        { rotulo: 'Rebanho', href: route('animais.index'), icone: <IconeBoi />, prefixo: ['/rebanho', '/pesagens', '/racas', '/importar'] },
+        { rotulo: 'Rebanho', href: route('animais.index'), icone: <IconeBoi />, prefixo: ['/rebanho', '/pesagens', '/racas', '/importar', '/reproducao'] },
         { rotulo: 'Manejo', href: route('sanidade.pendencias'), icone: <IconeSeringa />, prefixo: ['/manejo', '/estoque'], selo: props.contadores?.pendencias_atrasadas },
         { rotulo: 'Vendas', href: route('vendas.index'), icone: <IconeMoeda />, prefixo: ['/vendas'] },
         { rotulo: 'Mais', href: route('mais'), icone: <LayoutGrid className="size-6" />, prefixo: ['/mais', '/cadastros', '/configuracoes', '/relatorios', '/alertas', '/settings', '/despesas', '/funcionarios'] },

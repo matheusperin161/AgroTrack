@@ -3,12 +3,13 @@ import { IconeBalanca, IconeCaixa, IconeCeleiro, IconeDna, IconeFerramentas, Ico
 import AppLayout from '@/layouts/app-layout';
 import type { SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Bell, History, LogOut, Receipt, Upload, UserRound, Users } from 'lucide-react';
+import { Bell, History, LogOut, Receipt, Upload, UserRound, Users, Baby } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export default function Mais() {
     const { auth, contadores } = usePage<SharedData>().props;
     const itens: { rotulo: string; href: string; icone: ReactNode; selo?: number }[] = [
+        { rotulo: 'Reprodução', href: route('reproducao.index'), icone: <Baby className="size-7" /> },
         { rotulo: 'Pesagens', href: route('pesagens.index'), icone: <IconeBalanca /> },
         { rotulo: 'Estoque', href: route('estoque.index'), icone: <IconeCaixa /> },
         { rotulo: 'Sanidade', href: route('sanidade.index'), icone: <IconeSeringa /> },

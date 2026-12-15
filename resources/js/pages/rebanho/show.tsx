@@ -11,7 +11,7 @@ import { arroba, data, dataCurta, gmd, idade, kg, moeda, numero } from '@/lib/fo
 import { cn } from '@/lib/utils';
 import type { Raca, SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { AlertTriangle, ArrowLeft, ArrowRightLeft, CalendarClock, Info, LayoutDashboard, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRightLeft, CalendarClock, Info, LayoutDashboard, Pencil, Plus, Trash2, HeartPulse } from 'lucide-react';
 import { useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
@@ -37,7 +37,10 @@ type Props = {
     financeiro: { valor_compra: number; sanidade: number; total: number; valor_estimado: number | null; itens: { data: string; descricao: string; valor: number }[] };
 };
 
-export default function AnimalShow({ animal: a, desempenho: d, alertas, sanidade, movimentacoes, genealogia: g, financeiro: f }: Props) {
+type EventoRepro = { id: number; tipo: string; tipo_rotulo: string; data: string; resultado: string | null; semen: string | null; touro: string | null; protocolo: string | null; responsavel: string | null; previsao_parto: string | null; previsao_diagnostico: string | null; dias_gestacao: number | null; tipo_parto: string | null; sexo_cria: string | null; bezerro: { id: number; brinco: string } | null };
+type Repro = { situacao: { codigo: string; rotulo: string; tom: string; detalhe: string }; eventos: EventoRepro[]; partos: number } | null;
+
+export default function AnimalShow({ animal: a, desempenho: d, alertas, sanidade, movimentacoes, genealogia: g, financeiro: f, reproducao: r }: Props & { reproducao: Repro }) {
     const { auth } = usePage<SharedData>().props;
     const [aba, setAba] = useState(() => new URLSearchParams(window.location.search).get('aba') ?? 'resumo');
     const [excluir, setExcluir] = useState(false);
@@ -72,6 +75,7 @@ export default function AnimalShow({ animal: a, desempenho: d, alertas, sanidade
                     { valor: 'sanidade', rotulo: 'Sanidade', icone: <IconeSeringa />, selo: sanidade.pendencias.filter((p) => p.atrasada).length },
                     { valor: 'movimentacoes', rotulo: 'Movimentações', icone: <ArrowRightLeft /> },
                     { valor: 'genealogia', rotulo: 'Genealogia', icone: <IconeDna /> },
+                    ...(r ? [{ valor: 'reproducao', rotulo: 'Reprodução', icone: <HeartPulse /> }] : []),
                     { valor: 'financeiro', rotulo: 'Financeiro', icone: <IconeMoeda /> },
                 ]}
             >
@@ -216,6 +220,33 @@ export default function AnimalShow({ animal: a, desempenho: d, alertas, sanidade
                     ) : <p className="text-muted-foreground">Nenhum filho registrado.</p>}
                     {a.sexo === 'F' && <Button asChild variant="outline" className="mt-3"><Link href={route('animais.create', { mae_id: a.id })}><Plus /> Registrar cria desta vaca</Link></Button>}
                 </Aba>
+
+                {r && (
+                    <Aba value="reproducao">
+                        <div className={cn('rounded-2xl p-5', r.situacao.tom === 'alerta' ? 'bg-terra-50 dark:bg-terra/20' : 'bg-mata text-white')}>
+                            <p className={cn('text-sm font-semibold', r.situacao.tom === 'alerta' ? 'text-terra' : 'text-capim')}>Situação reprodutiva · {r.partos} parto(s)</p>
+                            <p className="mt-1 text-2xl font-extrabold">{r.situacao.rotulo}</p>
+                            <p className={cn('mt-1', r.situacao.tom === 'alerta' ? '' : 'text-capim/90')}>{r.situacao.detalhe}</p>
+                            <Button asChild variant={r.situacao.tom === 'alerta' ? 'default' : 'secondary'} className="mt-3"><Link href={route('reproducao.index', { situacao: 'todas', busca: a.brinco })}><HeartPulse /> Lançar inseminação, toque ou parto</Link></Button>
+                        </div>
+                        <h3 className="mt-6 mb-2 text-lg font-bold">Histórico</h3>
+                        {r.eventos.length ? (
+                            <ol className="border-capim dark:border-mata ml-3 space-y-4 border-l-2 pl-5">
+                                {r.eventos.map((e) => (
+                                    <li key={e.id} className="relative">
+                                        <span className="bg-broto ring-background absolute top-1.5 -left-[27px] size-3 rounded-full ring-4" />
+                                        <p className="font-bold">{e.tipo_rotulo} <span className="text-muted-foreground font-normal">· {data(e.data)}</span></p>
+                                        <p className="text-muted-foreground text-sm">
+                                            {[e.resultado && (e.resultado === 'prenhe' ? 'Prenhe' : 'Vazia'), e.dias_gestacao && `${e.dias_gestacao} dias de gestação`, e.semen && `Sêmen ${e.semen}`, e.touro && `Touro ${e.touro}`, e.protocolo, e.responsavel,
+                                              e.previsao_diagnostico && e.tipo !== 'diagnostico' && `toque ${data(e.previsao_diagnostico)}`, e.previsao_parto && `parto previsto ${data(e.previsao_parto)}`, e.tipo_parto && e.tipo_parto !== 'normal' && e.tipo_parto].filter(Boolean).join(' · ')}
+                                            {e.bezerro && <> · cria <Link href={route('animais.show', e.bezerro.id)} className="text-foreground font-semibold underline">{e.bezerro.brinco}</Link></>}
+                                        </p>
+                                    </li>
+                                ))}
+                            </ol>
+                        ) : <p className="text-muted-foreground">Nenhum registro de reprodução ainda.</p>}
+                    </Aba>
+                )}
 
                 <Aba value="financeiro">
                     <Sequencia className="grid gap-3 sm:grid-cols-3">

@@ -16,6 +16,7 @@ use App\Models\Raca;
 use App\Services\Categoria;
 use App\Services\Desempenho;
 use App\Services\Exportacao;
+use App\Services\Reproducao;
 use App\Support\PropriedadeAtual;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -181,6 +182,12 @@ class AnimalController extends Controller
                     'data_nascimento' => $f->data_nascimento?->toDateString(), 'status' => $f->status,
                 ]),
             ],
+            'reproducao' => $animal->sexo === 'F' ? [
+                'situacao' => Reproducao::situacao($animal),
+                'eventos' => $animal->eventosReprodutivos()->with('bezerro:id,brinco', 'touro:id,brinco')->latest('data')->latest('id')->limit(50)->get()
+                    ->map(fn ($e) => ReproducaoController::evento($e)),
+                'partos' => $animal->eventosReprodutivos()->where('tipo', 'parto')->count(),
+            ] : null,
             'financeiro' => [
                 'valor_compra' => $animal->valor_compra ?? 0,
                 'sanidade' => $custoSanidade,

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Alerta;
+use App\Models\Animal;
 use App\Models\Pendencia;
 use App\Models\Produto;
 use App\Notifications\Canais\CanalNotificacao;
@@ -52,6 +53,21 @@ class Alertas
             $ativas[] = self::registrar('pendencia_atrasada', 'pendencias_atrasadas', 'critico',
                 "{$atrasadas} pendência(s) sanitária(s) atrasada(s)",
                 'Veja a lista em "O que falta fazer".', '/sanidade/pendencias');
+        }
+
+        // Reprodução: toques atrasados e partos chegando
+        $toque = (int) config('agrotrack.reproducao.dias_diagnostico');
+        $semToque = Animal::where('status', 'ativo')->where('situacao_reprodutiva', 'inseminada')->where('ultima_cobertura', '<', today()->subDays($toque))->count();
+        if ($semToque > 0) {
+            $ativas[] = self::registrar('toque_atrasado', 'toque_atrasado', 'aviso',
+                "{$semToque} vaca(s) esperando o toque",
+                "Inseminadas há mais de {$toque} dias sem diagnóstico de gestação.", '/reproducao?situacao=inseminadas');
+        }
+        $partos = Animal::where('status', 'ativo')->where('situacao_reprodutiva', 'prenhe')->whereBetween('previsao_parto', [today()->subDays(15), today()->addDays(7)])->count();
+        if ($partos > 0) {
+            $ativas[] = self::registrar('parto_proximo', 'parto_proximo', 'aviso',
+                "{$partos} parto(s) previsto(s) para os próximos dias",
+                'Deixe as vacas em pasto perto da sede e acompanhe.', '/reproducao?situacao=prenhes');
         }
 
         // Remove alertas que deixaram de valer

@@ -13,6 +13,7 @@ use App\Http\Controllers\ProdutoController;
 use App\Http\Controllers\PropriedadeController;
 use App\Http\Controllers\ProtocoloController;
 use App\Http\Controllers\RacaController;
+use App\Http\Controllers\ReproducaoController;
 use App\Http\Controllers\SanidadeController;
 use App\Http\Controllers\VendaController;
 use Illuminate\Support\Facades\Route;
@@ -77,6 +78,13 @@ Route::middleware(['auth'])->group(function () {
 
     // Vendas (Fase 2)
     // Vendas
+    Route::get('reproducao', [ReproducaoController::class, 'index'])->name('reproducao.index');
+    Route::post('reproducao/coberturas', [ReproducaoController::class, 'coberturas'])->name('reproducao.coberturas');
+    Route::post('reproducao/diagnosticos', [ReproducaoController::class, 'diagnosticos'])->name('reproducao.diagnosticos');
+    Route::post('reproducao/{animal}/parto', [ReproducaoController::class, 'parto'])->name('reproducao.parto');
+    Route::post('reproducao/{animal}/aborto', [ReproducaoController::class, 'aborto'])->name('reproducao.aborto');
+    Route::delete('reproducao/eventos/{evento}', [ReproducaoController::class, 'destroy'])->name('reproducao.destroy');
+
     Route::get('vendas', [VendaController::class, 'index'])->name('vendas.index');
     Route::get('vendas/nova', [VendaController::class, 'create'])->name('vendas.create');
     Route::post('vendas', [VendaController::class, 'store'])->name('vendas.store');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
+use App\Models\TokenAcesso;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,11 @@ class PasswordController extends Controller
         $request->user()->update([
             'password' => Hash::make($validated['password']),
         ]);
+
+        // Trocou a senha: encerra os outros aparelhos (os tokens de sessão deles deixam de valer).
+        $atual = $request->attributes->get('token_sessao');
+        TokenAcesso::where('user_id', $request->user()->id)->where('tipo', 'sessao')->whereNull('revogado_em')
+            ->when($atual, fn ($q) => $q->whereKeyNot($atual->id))->update(['revogado_em' => now()]);
 
         return back();
     }

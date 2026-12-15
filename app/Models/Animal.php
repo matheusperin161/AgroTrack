@@ -30,11 +30,16 @@ class Animal extends Model
     ];
 
     protected $table = 'animais';
+
     protected $guarded = ['id', 'propriedade_id'];
+
     protected $casts = [
         'data_nascimento' => 'date',
         'data_entrada' => 'date',
         'data_saida' => 'date',
+        'ultima_cobertura' => 'date',
+        'previsao_parto' => 'date',
+        'ultimo_parto' => 'date',
         'nascimento_estimado' => 'boolean',
         'castrado' => 'boolean',
         'reprodutor' => 'boolean',
@@ -76,6 +81,11 @@ class Animal extends Model
     public function filhosComoPai()
     {
         return $this->hasMany(Animal::class, 'pai_id');
+    }
+
+    public function eventosReprodutivos()
+    {
+        return $this->hasMany(EventoReprodutivo::class, 'femea_id');
     }
 
     public function lote()
