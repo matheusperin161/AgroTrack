@@ -15,6 +15,7 @@
         "laravel/framework": "^13.0",
         "laravel/tinker": "*",
         "phpoffice/phpspreadsheet": "^5.13",
+        "smalot/pdfparser": "^2.15",
         "tightenco/ziggy": "*"
     },
     "require-dev": {

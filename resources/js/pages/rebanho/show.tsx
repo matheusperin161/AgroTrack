@@ -2,6 +2,7 @@ import { Aba, Abas } from '@/components/agro/abas';
 import { Sequencia } from '@/components/agro/animacoes';
 import { Bovino3D } from '@/components/agro/bovino3d';
 import { Confirmar } from '@/components/agro/confirmar';
+import { FotosAnimal } from '@/components/agro/fotos-animal';
 import { IconeBalanca, IconeDna, IconeMoeda, IconeSeringa } from '@/components/agro/icones';
 import { Indicador, Selo } from '@/components/agro/indicador';
 import { Button } from '@/components/ui/button';
@@ -78,11 +79,7 @@ export default function AnimalShow({ animal: a, desempenho: d, alertas, sanidade
                     <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
                         <div className="cartao overflow-hidden">
                             <Bovino3D raca={a.raca} cor={a.cor_hex} sexo={a.sexo} className="h-72 bg-gradient-to-b from-capim-50 to-card sm:h-96 dark:from-secondary" />
-                            {a.fotos.length > 0 && (
-                                <div className="flex gap-2 overflow-x-auto p-3">
-                                    {a.fotos.map((ft) => <a key={ft.id} href={ft.url} target="_blank" rel="noreferrer"><img src={ft.url} alt={`Foto do animal ${a.brinco}`} className="size-20 shrink-0 rounded-xl object-cover" /></a>)}
-                                </div>
-                            )}
+                            <FotosAnimal animalId={a.id} brinco={a.brinco} fotos={a.fotos} />
                         </div>
                         <div className="space-y-4">
                             {alertas.map((al, i) => (

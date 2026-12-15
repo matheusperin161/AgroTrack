@@ -7,9 +7,10 @@ import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { hojeIso } from '@/lib/formato';
 import type { Opcao } from '@/types';
+import { comprimirFotos } from '@/lib/imagem';
 import { Head, router, useForm } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Camera, Check, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, Check, Trash2, ImagePlus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 type RacaOpcao = Opcao & { slug: string; is_cruzamento: boolean; cor_pelagem: string };
@@ -242,12 +243,19 @@ export default function AnimalForm({ animal, opcoes, padrao }: Props) {
                                         )}
                                     </div>
                                     <Campo rotulo="Fotos" erro={errors.fotos ?? Object.entries(errors).find(([k]) => k.startsWith('fotos.'))?.[1]}>
-                                        <label className="border-input hover:border-broto bg-capim-50 flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed p-4 text-center dark:bg-secondary">
-                                            <Camera className="text-broto size-8" />
-                                            <span className="font-semibold">Tirar foto ou escolher da galeria</span>
-                                            <span className="text-muted-foreground text-sm">Até 10 fotos, 8 MB cada</span>
-                                            <input type="file" accept="image/*" capture="environment" multiple className="sr-only" onChange={(e) => setData('fotos', [...data.fotos, ...Array.from(e.target.files ?? [])])} />
-                                        </label>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <label className="border-input hover:border-broto bg-capim-50 flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed p-4 text-center dark:bg-secondary">
+                                                <Camera className="text-broto size-8" />
+                                                <span className="font-semibold">Tirar foto</span>
+                                                <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={async (e) => { const novas = await comprimirFotos(e.target.files); setData('fotos', [...data.fotos, ...novas]); e.target.value = ''; }} />
+                                            </label>
+                                            <label className="border-input hover:border-broto bg-capim-50 flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed p-4 text-center dark:bg-secondary">
+                                                <ImagePlus className="text-broto size-8" />
+                                                <span className="font-semibold">Da galeria</span>
+                                                <span className="text-muted-foreground text-xs">até 10 fotos</span>
+                                                <input type="file" accept="image/*" multiple className="sr-only" onChange={async (e) => { const novas = await comprimirFotos(e.target.files); setData('fotos', [...data.fotos, ...novas]); e.target.value = ''; }} />
+                                            </label>
+                                        </div>
                                         {(data.fotos.length > 0 || (animal?.fotos?.length ?? 0) > 0) && (
                                             <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
                                                 {animal?.fotos?.map((f) => (

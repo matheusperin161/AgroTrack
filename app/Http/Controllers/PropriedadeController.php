@@ -7,6 +7,7 @@ use App\Models\Alerta;
 use App\Models\Auditoria;
 use App\Models\Propriedade;
 use App\Models\User;
+use App\Services\Alertas;
 use App\Services\Exportacao;
 use App\Support\PropriedadeAtual;
 use Illuminate\Http\Request;
@@ -85,7 +86,7 @@ class PropriedadeController extends Controller
 
     public function alertas()
     {
-        \App\Services\Alertas::atualizar();
+        Alertas::atualizar();
 
         return Inertia::render('alertas', [
             'alertas' => Alerta::latest()->take(100)->get(),
@@ -105,7 +106,7 @@ class PropriedadeController extends Controller
 
         return Inertia::render('configuracoes/auditoria', [
             'registros' => Auditoria::with('user:id,name')->where('propriedade_id', PropriedadeAtual::id())
-                ->latest('created_at')->paginate(40)->through(fn ($r) => [
+                ->latest('created_at')->simplePaginate(40)->through(fn ($r) => [
                     'id' => $r->id, 'quando' => $r->created_at->toIso8601String(), 'usuario' => $r->user?->name ?? 'Sistema',
                     'evento' => $r->evento, 'tipo' => class_basename($r->auditavel_type), 'registro_id' => $r->auditavel_id,
                     'antes' => $r->antes, 'depois' => $r->depois,

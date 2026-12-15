@@ -8,6 +8,7 @@ use App\Models\Contato;
 use App\Models\Lote;
 use App\Models\Movimentacao;
 use App\Models\Pasto;
+use App\Models\PastoOcupacao;
 use App\Models\Pesagem;
 use App\Models\Procedimento;
 use App\Models\Produto;
@@ -20,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class AnimalController extends Controller
@@ -32,7 +34,7 @@ class AnimalController extends Controller
         $animais = $this->consulta($filtros)
             ->with(['raca:id,nome,slug', 'lote:id,nome', 'pasto:id,nome', 'ultimaPesagem'])
             ->withCount('filhosComoMae')
-            ->paginate(30)
+            ->simplePaginate(30)
             ->withQueryString()
             ->through(fn (Animal $a) => $this->resumoLista($a));
 
@@ -41,6 +43,7 @@ class AnimalController extends Controller
             'filtros' => $filtros,
             'opcoes' => $this->opcoes(),
             'totalGeral' => Animal::count(),
+            'totalAtivos' => Animal::ativos()->count(),
         ]);
     }
 
@@ -72,7 +75,9 @@ class AnimalController extends Controller
             }
             Movimentacao::create([
                 'animal_id' => $animal->id,
-                'tipo' => match ($animal->origem) { 'comprado' => 'compra', 'transferido' => 'transferencia_entrada', default => 'nascimento' },
+                'tipo' => match ($animal->origem) {
+                    'comprado' => 'compra', 'transferido' => 'transferencia_entrada', default => 'nascimento'
+                },
                 'data' => $animal->data_entrada ?? $animal->data_nascimento ?? today(),
                 'gta' => $animal->gta_entrada,
                 'contato_id' => $animal->origem_contato_id,
@@ -310,7 +315,7 @@ class AnimalController extends Controller
         match ($f['ordem'] ?? 'brinco') {
             'recentes' => $q->latest('animais.id'),
             'idade' => $q->orderBy('data_nascimento'),
-            default => $q->orderByRaw("length(brinco), brinco"),
+            default => $q->orderByRaw('length(brinco), brinco'),
         };
 
         return $q;
@@ -398,7 +403,7 @@ class AnimalController extends Controller
             'status' => ['sometimes', Rule::in(array_keys(Animal::STATUS))],
             'observacoes' => ['nullable', 'string', 'max:2000'],
             'fotos' => ['nullable', 'array', 'max:10'],
-            'fotos.*' => ['image', 'max:8192'],
+            'fotos.*' => ['file', 'mimes:jpg,jpeg,png,webp,heic,heif', 'max:15360'],
         ], [
             'brinco.unique' => 'O brinco :input já está cadastrado.',
             'brinco_cidasc.unique' => 'O brinco CIDASC :input já está em outro animal.',
@@ -419,14 +424,26 @@ class AnimalController extends Controller
             $dados['nascimento_estimado'] = $request->boolean('nascimento_estimado');
         }
         if (! empty($dados['mae_id']) && Animal::whereKey($dados['mae_id'])->value('sexo') !== 'F') {
-            throw \Illuminate\Validation\ValidationException::withMessages(['mae_id' => 'A mãe precisa ser uma fêmea.']);
+            throw ValidationException::withMessages(['mae_id' => 'A mãe precisa ser uma fêmea.']);
         }
         if (! empty($dados['pai_id']) && Animal::whereKey($dados['pai_id'])->value('sexo') !== 'M') {
-            throw \Illuminate\Validation\ValidationException::withMessages(['pai_id' => 'O pai precisa ser um macho.']);
+            throw ValidationException::withMessages(['pai_id' => 'O pai precisa ser um macho.']);
         }
         unset($dados['idade_meses'], $dados['fotos']);
 
         return $dados;
+    }
+
+    /** Adiciona fotos pela ficha do animal (câmera do celular ou galeria). */
+    public function adicionarFotos(Request $request, Animal $animal)
+    {
+        $request->validate(
+            ['fotos' => ['required', 'array', 'max:10'], 'fotos.*' => ['file', 'mimes:jpg,jpeg,png,webp,heic,heif', 'max:15360']],
+            ['fotos.required' => 'Escolha uma foto.', 'fotos.*.mimes' => 'Envie a foto em JPG, PNG, WEBP ou HEIC.', 'fotos.*.max' => 'A foto pode ter no máximo 15 MB.'],
+        );
+        $this->salvarFotos($request, $animal);
+
+        return back()->with('sucesso', count($request->file('fotos')) > 1 ? 'Fotos adicionadas!' : 'Foto adicionada!');
     }
 
     private function salvarFotos(Request $request, Animal $animal): void
@@ -445,7 +462,7 @@ class AnimalController extends Controller
         if ($antes['pasto_id'] != $a->pasto_id) {
             Movimentacao::create($base + ['tipo' => 'mudanca_pasto', 'pasto_origem_id' => $antes['pasto_id'], 'pasto_destino_id' => $a->pasto_id]);
             if ($a->pasto_id) {
-                \App\Models\PastoOcupacao::firstOrCreate(['pasto_id' => $a->pasto_id, 'lote_id' => $a->lote_id, 'saida' => null], ['entrada' => $data ?? today()]);
+                PastoOcupacao::firstOrCreate(['pasto_id' => $a->pasto_id, 'lote_id' => $a->lote_id, 'saida' => null], ['entrada' => $data ?? today()]);
             }
         }
         if ($antes['lote_id'] != $a->lote_id) {

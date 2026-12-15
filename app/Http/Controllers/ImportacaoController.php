@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Importacao;
 use App\Services\Importacao\ImportacaoAnimais;
+use App\Services\Importacao\InventarioSigen;
 use App\Services\Importacao\LeitorPlanilha;
+use App\Support\PropriedadeAtual;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -35,14 +37,20 @@ class ImportacaoController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'arquivo' => ['required', 'file', 'max:20480', 'mimes:xlsx,xls,csv,txt,ods'],
+            'arquivo' => ['required', 'file', 'max:20480', 'mimes:xlsx,xls,csv,txt,ods,pdf'],
             'tipo' => ['nullable', 'in:animais,sigen'],
-        ], ['arquivo.mimes' => 'Envie uma planilha Excel (.xlsx, .xls), .ods ou .csv.'], ['arquivo' => 'planilha']);
+        ], ['arquivo.mimes' => 'Envie uma planilha Excel (.xlsx, .xls), .ods, .csv ou o PDF do inventário do SIGEN+.'], ['arquivo' => 'planilha']);
 
         $arq = $request->file('arquivo');
         $caminho = $arq->storeAs('importacoes', now()->format('YmdHis').'-'.\Str::random(6).'.'.strtolower($arq->getClientOriginalExtension()), 'local');
+        $ehPdf = str_ends_with($caminho, '.pdf');
         try {
             $lido = LeitorPlanilha::ler(Storage::disk('local')->path($caminho));
+            if ($ehPdf) {
+                $this->completarPropriedade(InventarioSigen::ler(Storage::disk('local')->path($caminho))['unidade']);
+            }
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['arquivo' => $e->getMessage()]);
         } catch (\Throwable $e) {
             report($e);
 
@@ -54,7 +62,7 @@ class ImportacaoController extends Controller
 
         $imp = Importacao::create([
             'user_id' => $request->user()->id,
-            'tipo' => $request->input('tipo', 'animais'),
+            'tipo' => $ehPdf ? 'sigen' : $request->input('tipo', 'animais'),
             'arquivo' => $caminho,
             'nome_original' => $arq->getClientOriginalName(),
             'cabecalhos' => $lido['cabecalhos'],
@@ -63,6 +71,21 @@ class ImportacaoController extends Controller
         ]);
 
         return redirect()->route('importacao.mapear', $imp);
+    }
+
+    /** Preenche código oficial, município e nome da fazenda com o que veio do SIGEN+, sem apagar o que já foi digitado. */
+    private function completarPropriedade(array $unidade): void
+    {
+        $p = PropriedadeAtual::get();
+        $dados = array_filter([
+            'codigo_estabelecimento' => $p->codigo_estabelecimento ? null : $unidade['codigo'],
+            'municipio' => $p->municipio ? null : ($unidade['municipio'] ? mb_convert_case(mb_strtolower($unidade['municipio']), MB_CASE_TITLE) : null),
+            'uf' => $unidade['uf'] && ! $p->municipio ? $unidade['uf'] : null,
+            'nome' => $p->nome === 'Minha Fazenda' && $unidade['nome'] ? mb_convert_case(mb_strtolower($unidade['nome']), MB_CASE_TITLE) : null,
+        ]);
+        if ($dados) {
+            $p->update($dados);
+        }
     }
 
     public function mapear(Importacao $importacao)

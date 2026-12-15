@@ -16,6 +16,10 @@ class LeitorPlanilha
     public static function ler(string $caminho): array
     {
         $ext = strtolower(pathinfo($caminho, PATHINFO_EXTENSION));
+        if ($ext === 'pdf') {
+            // Inventário de Animais do SIGEN+ vira uma "planilha" com as colunas padrão
+            return ['cabecalhos' => InventarioSigen::CABECALHOS, 'linhas' => InventarioSigen::ler($caminho)['animais']];
+        }
         if (in_array($ext, ['csv', 'txt'], true)) {
             $reader = new Csv;
             $reader->setDelimiter(self::detectarSeparador($caminho));

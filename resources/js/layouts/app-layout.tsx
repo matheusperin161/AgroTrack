@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Bell, ChevronsUpDown, LayoutGrid, LogOut, Moon, Plus, Settings, Sun, Upload } from 'lucide-react';
+import { Bell, ChevronsUpDown, LayoutGrid, LogOut, Moon, Plus, Settings, Sun, Upload, Receipt, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 type Item = { rotulo: string; href: string; icone: ReactNode; prefixo: string[]; selo?: number; emBreve?: boolean };
@@ -40,7 +40,9 @@ function useNavegacao() {
         {
             titulo: 'Negócio',
             itens: [
-                { rotulo: 'Vendas', href: route('vendas.index'), icone: <IconeMoeda />, prefixo: ['/vendas'], emBreve: true },
+                { rotulo: 'Vendas', href: route('vendas.index'), icone: <IconeMoeda />, prefixo: ['/vendas'] },
+                { rotulo: 'Despesas', href: route('despesas.index'), icone: <Receipt className="size-6" />, prefixo: ['/despesas'] },
+                { rotulo: 'Funcionários', href: route('funcionarios.index'), icone: <Users className="size-6" />, prefixo: ['/funcionarios'] },
                 { rotulo: 'Relatórios', href: route('relatorios'), icone: <IconeGrafico />, prefixo: ['/relatorios'] },
             ],
         },
@@ -186,7 +188,7 @@ function BarraInferior() {
         { rotulo: 'Rebanho', href: route('animais.index'), icone: <IconeBoi />, prefixo: ['/rebanho', '/pesagens', '/racas', '/importar'] },
         { rotulo: 'Manejo', href: route('sanidade.pendencias'), icone: <IconeSeringa />, prefixo: ['/manejo', '/estoque'], selo: props.contadores?.pendencias_atrasadas },
         { rotulo: 'Vendas', href: route('vendas.index'), icone: <IconeMoeda />, prefixo: ['/vendas'] },
-        { rotulo: 'Mais', href: route('mais'), icone: <LayoutGrid className="size-6" />, prefixo: ['/mais', '/cadastros', '/configuracoes', '/relatorios', '/alertas', '/settings'] },
+        { rotulo: 'Mais', href: route('mais'), icone: <LayoutGrid className="size-6" />, prefixo: ['/mais', '/cadastros', '/configuracoes', '/relatorios', '/alertas', '/settings', '/despesas', '/funcionarios'] },
     ];
     return (
         <nav className="bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Menu principal">

@@ -10,7 +10,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RacaSeeder::class);
 
-        if (! app()->isProduction()) {
+        // Fazenda de exemplo só quando pedida: AGROTRACK_DEMO=true no .env
+        if (! app()->isProduction() && config('agrotrack.demo')) {
             $this->call(DemonstracaoSeeder::class);
         }
     }

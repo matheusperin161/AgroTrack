@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Animal;
 use App\Models\Aplicacao;
-use App\Models\LancamentoFinanceiro;
 use App\Models\Pendencia;
 use App\Models\Procedimento;
 use App\Models\Produto;
@@ -65,17 +64,7 @@ class Sanidade
                 self::concluirPendencias($animalId, $produto->id, null, $ap->id, null, $data);
             }
 
-            if ($saida['custo'] > 0) {
-                LancamentoFinanceiro::create([
-                    'tipo' => 'despesa',
-                    'descricao' => "Sanidade: {$produto->nome} em ".count($animalIds).' animal(is)',
-                    'valor' => $saida['custo'],
-                    'data' => $data,
-                    'pago_em' => $data,
-                    'origem_type' => Aplicacao::class,
-                    'origem_id' => $aplicacoes->first()->id,
-                ]);
-            }
+            // O custo fica na aplicação (custo por animal). A despesa é lançada na compra do produto, no Estoque.
 
             return $aplicacoes;
         });

@@ -3,7 +3,7 @@ import { IconeBalanca, IconeCaixa, IconeCeleiro, IconeDna, IconeFerramentas, Ico
 import AppLayout from '@/layouts/app-layout';
 import type { SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Bell, History, LogOut, Upload, UserRound } from 'lucide-react';
+import { Bell, History, LogOut, Receipt, Upload, UserRound, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export default function Mais() {
@@ -18,7 +18,8 @@ export default function Mais() {
         { rotulo: 'Pastos e lotes', href: route('cadastros.index'), icone: <IconeCeleiro /> },
         { rotulo: 'Importar planilha', href: route('importacao.create'), icone: <Upload className="size-7" /> },
         { rotulo: 'Alertas', href: route('alertas'), icone: <Bell className="size-7" />, selo: contadores?.alertas },
-        { rotulo: 'Vendas', href: route('vendas.index'), icone: <IconeMoeda /> },
+        { rotulo: 'Despesas', href: route('despesas.index'), icone: <Receipt className="size-7" /> },
+        { rotulo: 'Funcionários', href: route('funcionarios.index'), icone: <Users className="size-7" /> },
         { rotulo: 'Configurações', href: route('propriedade.edit'), icone: <IconeFerramentas /> },
         { rotulo: 'Meu perfil', href: route('profile.edit'), icone: <UserRound className="size-7" /> },
         ...(auth.pode_gerenciar ? [{ rotulo: 'Histórico de alterações', href: route('auditoria'), icone: <History className="size-7" /> }] : []),

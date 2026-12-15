@@ -65,10 +65,10 @@ function Upload({ recentes }: { recentes: Extract<Props, { etapa: 'upload' }>['r
                     <>
                         <motion.div animate={{ y: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 2.2 }}><UploadCloud className="text-broto size-14" /></motion.div>
                         <span className="text-xl font-bold">Toque para escolher a planilha</span>
-                        <span className="text-muted-foreground">ou arraste o arquivo aqui · Excel (.xlsx, .xls), .ods ou .csv</span>
+                        <span className="text-muted-foreground">ou arraste o arquivo aqui · Excel, .csv ou o PDF do inventário do SIGEN+</span>
                     </>
                 )}
-                <input type="file" className="sr-only" accept=".xlsx,.xls,.csv,.ods,.txt" onChange={(e) => enviar(e.target.files?.[0] ?? null)} />
+                <input type="file" className="sr-only" accept=".xlsx,.xls,.csv,.ods,.txt,.pdf" onChange={(e) => enviar(e.target.files?.[0] ?? null)} />
             </label>
             {errors.arquivo && <p className="bg-terra-50 text-terra rounded-xl p-3 font-semibold">{errors.arquivo}</p>}
             <p className="text-muted-foreground text-sm">Também funciona com arquivos exportados do SIGEN+ (CIDASC), se você tiver: o sistema reconhece as colunas e você confere na próxima etapa.</p>

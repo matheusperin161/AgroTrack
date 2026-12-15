@@ -25,9 +25,10 @@ type Props = {
     filtros: Filtros;
     opcoes: { racas: Opcao[]; lotes: Opcao[]; pastos: Opcao[]; categorias: Record<string, string>; status: Record<string, string> };
     totalGeral: number;
+    totalAtivos: number;
 };
 
-export default function RebanhoIndex({ animais, filtros, opcoes, totalGeral }: Props) {
+export default function RebanhoIndex({ animais, filtros, opcoes, totalGeral, totalAtivos }: Props) {
     const [busca, setBusca] = useState(filtros.busca ?? '');
     const [maisFiltros, setMaisFiltros] = useState(false);
     const [sel, setSel] = useState<Set<number>>(new Set());
@@ -81,7 +82,7 @@ export default function RebanhoIndex({ animais, filtros, opcoes, totalGeral }: P
             <Cabecalho
                 titulo="Rebanho"
                 icone={<IconeBoi />}
-                subtitulo={`${numero(animais.total)} ${animais.total === 1 ? 'animal' : 'animais'}${filtros.status === 'ativo' ? ' ativos' : ''}`}
+                subtitulo={`${numero(totalAtivos)} ${totalAtivos === 1 ? 'animal ativo' : 'animais ativos'} no rebanho`}
                 acoes={
                     <>
                         <DropdownMenu>
@@ -159,7 +160,7 @@ export default function RebanhoIndex({ animais, filtros, opcoes, totalGeral }: P
                             </ItemSequencia>
                         ))}
                     </Sequencia>
-                    <Paginacao links={animais.links} />
+                    <Paginacao pagina={animais} />
                 </>
             )}
 

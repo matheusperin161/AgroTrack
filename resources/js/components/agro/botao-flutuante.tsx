@@ -18,7 +18,7 @@ export function BotaoFlutuante() {
         { rotulo: 'Novo animal', href: route('animais.create'), icone: <IconeBoi size={26} /> },
         { rotulo: 'Pesagem', href: route('pesagens.rapida'), icone: <IconeBalanca size={26} /> },
         { rotulo: 'Vacina / remédio', href: route('sanidade.create', { tipo: 'aplicacao' }), icone: <IconeSeringa size={26} /> },
-        { rotulo: 'Venda', href: route('vendas.index'), icone: <HandCoins className="size-6" /> },
+        { rotulo: 'Venda', href: route('vendas.create'), icone: <HandCoins className="size-6" /> },
     ];
 
     return (

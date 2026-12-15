@@ -28,7 +28,7 @@ export default function Auditoria({ registros }: { registros: Paginado<Registro>
                 })}
                 {registros.data.length === 0 && <li className="text-muted-foreground">Nenhum registro.</li>}
             </ul>
-            <Paginacao links={registros.links} />
+            <Paginacao pagina={registros} />
         </AppLayout>
     );
 }

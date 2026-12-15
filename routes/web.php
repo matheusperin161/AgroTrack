@@ -4,6 +4,8 @@ use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\BuscaController;
 use App\Http\Controllers\CadastroController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DespesaController;
+use App\Http\Controllers\FuncionarioController;
 use App\Http\Controllers\ImportacaoController;
 use App\Http\Controllers\PendenciaController;
 use App\Http\Controllers\PesagemController;
@@ -12,6 +14,7 @@ use App\Http\Controllers\PropriedadeController;
 use App\Http\Controllers\ProtocoloController;
 use App\Http\Controllers\RacaController;
 use App\Http\Controllers\SanidadeController;
+use App\Http\Controllers\VendaController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -29,6 +32,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('rebanho/lote', [AnimalController::class, 'lote'])->name('animais.lote');
     Route::post('rebanho/{id}/restaurar', [AnimalController::class, 'restaurar'])->name('animais.restaurar');
     Route::delete('rebanho/fotos/{foto}', [AnimalController::class, 'excluirFoto'])->name('animais.fotos.destroy');
+    Route::post('rebanho/{animal}/fotos', [AnimalController::class, 'adicionarFotos'])->name('animais.fotos.store');
     Route::resource('rebanho', AnimalController::class)->parameters(['rebanho' => 'animal'])->names('animais');
 
     // Importação de planilha
@@ -72,7 +76,25 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('estoque', ProdutoController::class)->parameters(['estoque' => 'produto']);
 
     // Vendas (Fase 2)
-    Route::get('vendas', fn () => Inertia::render('vendas/index'))->name('vendas.index');
+    // Vendas
+    Route::get('vendas', [VendaController::class, 'index'])->name('vendas.index');
+    Route::get('vendas/nova', [VendaController::class, 'create'])->name('vendas.create');
+    Route::post('vendas', [VendaController::class, 'store'])->name('vendas.store');
+    Route::get('vendas/{venda}', [VendaController::class, 'show'])->name('vendas.show');
+    Route::post('vendas/{venda}/cancelar', [VendaController::class, 'cancelar'])->name('vendas.cancelar');
+    Route::get('vendas/{venda}/romaneio', [VendaController::class, 'romaneio'])->name('vendas.romaneio');
+
+    // Funcionários
+    Route::resource('funcionarios', FuncionarioController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
+    Route::post('funcionarios/{funcionario}/pagar', [FuncionarioController::class, 'pagar'])->name('funcionarios.pagar');
+
+    // Despesas
+    Route::get('despesas', [DespesaController::class, 'index'])->name('despesas.index');
+    Route::post('despesas', [DespesaController::class, 'store'])->name('despesas.store');
+    Route::put('despesas/{despesa}', [DespesaController::class, 'update'])->name('despesas.update');
+    Route::delete('despesas/{despesa}', [DespesaController::class, 'destroy'])->name('despesas.destroy');
+    Route::post('despesas/{despesa}/pagar', [DespesaController::class, 'pagar'])->name('despesas.pagar');
+    Route::post('despesas/categorias', [DespesaController::class, 'categoria'])->name('despesas.categorias');
 
     // Cadastros
     Route::get('cadastros', [CadastroController::class, 'index'])->name('cadastros.index');

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'demo' => env('AGROTRACK_DEMO', false),
     // Envia alertas críticos por e-mail ao proprietário/gerentes
     'alertas_email' => env('AGROTRACK_ALERTAS_EMAIL', false),
 

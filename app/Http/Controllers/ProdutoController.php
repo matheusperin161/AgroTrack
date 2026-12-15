@@ -7,7 +7,9 @@ use App\Models\EstoqueMovimento;
 use App\Models\Lote;
 use App\Models\Produto;
 use App\Services\Estoque;
+use App\Services\Financeiro;
 use App\Support\PropriedadeAtual;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -55,10 +57,13 @@ class ProdutoController extends Controller
             'lote_fabricante' => ['nullable', 'string', 'max:60'],
             'validade' => ['nullable', 'date'],
             'nota_fiscal' => ['nullable', 'string', 'max:30'],
+            'lancar_despesa' => ['boolean'],
+            'despesa_paga' => ['boolean'],
+            'vencimento' => ['nullable', 'date'],
         ]);
         $produto = Produto::create($dados);
         if (($inicial['quantidade_inicial'] ?? 0) > 0) {
-            Estoque::entrada($produto, [
+            $mov = Estoque::entrada($produto, [
                 'quantidade' => $inicial['quantidade_inicial'],
                 'custo_unitario' => $inicial['custo_unitario'] ?? 0,
                 'lote_fabricante' => $inicial['lote_fabricante'] ?? null,
@@ -66,6 +71,9 @@ class ProdutoController extends Controller
                 'nota_fiscal' => $inicial['nota_fiscal'] ?? null,
                 'contato_id' => $produto->fornecedor_id,
             ]);
+            if ($request->boolean('lancar_despesa')) {
+                Financeiro::despesaDaCompra($produto, $mov, ['pago' => $request->boolean('despesa_paga', true), 'vencimento' => $inicial['vencimento'] ?? null]);
+            }
         }
 
         return redirect()->route('estoque.show', $produto)->with('sucesso', "{$produto->nome} cadastrado!");
@@ -142,10 +150,17 @@ class ProdutoController extends Controller
             'nota_fiscal' => ['nullable', 'string', 'max:30'],
             'contato_id' => ['nullable', Rule::exists('contatos', 'id')->where('propriedade_id', PropriedadeAtual::id())],
             'observacao' => ['nullable', 'string', 'max:255'],
+            'lancar_despesa' => ['boolean'],
+            'despesa_paga' => ['boolean'],
+            'vencimento' => ['nullable', 'date'],
         ], [], ['custo_unitario' => 'custo unitário', 'contato_id' => 'fornecedor', 'lote_fabricante' => 'lote do fabricante']);
-        Estoque::entrada($produto, $dados);
+        $mov = Estoque::entrada($produto, $dados);
+        $msg = 'Entrada registrada: +'.Estoque::fmt($dados['quantidade'])." {$produto->unidade}.";
+        if ($request->boolean('lancar_despesa') && ($desp = Financeiro::despesaDaCompra($produto, $mov, ['pago' => $request->boolean('despesa_paga', true), 'vencimento' => $dados['vencimento'] ?? null]))) {
+            $msg .= ' Despesa de R$ '.number_format($desp->valor, 2, ',', '.').' lançada.';
+        }
 
-        return back()->with('sucesso', 'Entrada registrada: +'.Estoque::fmt($dados['quantidade'])." {$produto->unidade}.");
+        return back()->with('sucesso', $msg);
     }
 
     public function saida(Request $request, Produto $produto)
@@ -191,7 +206,7 @@ class ProdutoController extends Controller
         if (! $data) {
             return null;
         }
-        $d = \Carbon\Carbon::parse($data);
+        $d = Carbon::parse($data);
 
         return $d->lt(today()) ? 'vencido' : ($d->lte(today()->addDays(30)) ? 'vencendo' : 'ok');
     }

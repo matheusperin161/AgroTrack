@@ -17,7 +17,7 @@ Vendas, Reprodução, Financeiro completo e sincronização com a CIDASC já tê
 
 ## Acesso de demonstração
 
-Depois de rodar os seeders (`php artisan migrate --seed`), entre com:
+A fazenda de exemplo só é criada se o `.env` tiver `AGROTRACK_DEMO=true` (padrão: `false`). Com ela ligada, rode `php artisan migrate --seed` e entre com:
 
 - **E-mail:** `demo@agrotrack.com.br`
 - **Senha:** `agrotrack`
@@ -25,6 +25,12 @@ Depois de rodar os seeders (`php artisan migrate --seed`), entre com:
 Cada animal tem dois brincos: o **brinco da fazenda** (obrigatório, usado no manejo) e o **brinco CIDASC** (opcional, o oficial do SIGEN+). A busca do topo, a pesagem no curral e a importação aceitam os dois.
 
 A fazenda de exemplo (Fazenda Boa Vista, Lages/SC) tem 52 animais, pesagens a cada ~60 dias, 10 produtos no estoque (um vencido, um vencendo e dois abaixo do mínimo), 4 protocolos sanitários e animais em carência. **O usuário demo só é criado fora de produção.**
+
+### Trocar o exemplo pelo rebanho de verdade
+
+1. Apague os dados de exemplo: `php artisan agrotrack:limpar-exemplo` (ou recomece do zero com `php artisan migrate:fresh --seed`, com `AGROTRACK_DEMO=false`).
+2. Crie sua conta na tela de cadastro.
+3. Em **Rebanho → Importar planilha**, envie o PDF *Inventário de Animais* tirado do SIGEN+. O sistema lê o brinco CIDASC, o nº de manejo (vira o brinco da fazenda), o sexo e o nascimento, e preenche o código oficial e o município da propriedade se estiverem vazios.
 
 ---
 
@@ -160,13 +166,20 @@ Use apenas modelos com licença que permita uso comercial.
 
 ## Importação de planilhas
 
-Em **Rebanho → Importar planilha** (aceita `.xlsx`, `.xls`, `.ods` e `.csv`):
+Em **Rebanho → Importar planilha** (aceita `.xlsx`, `.xls`, `.ods`, `.csv` e o PDF *Inventário de Animais* do SIGEN+):
 1. Envie o arquivo. O sistema detecta o cabeçalho, o separador e a codificação.
 2. Confira o mapeamento de colunas (sugerido automaticamente: "Brinco", "Nº", "Identificação"...).
 3. Veja a prévia com erros e avisos linha a linha (ex.: *"O brinco 1234 já está cadastrado."*).
 4. Importe as linhas válidas e baixe o relatório das recusadas.
 
 Há um **modelo de planilha** para baixar na própria tela, com uma aba explicando como preencher.
+
+## Vendas, despesas e funcionários
+
+- **Vendas:** escolha os animais (por lote ou brinco), o tipo de venda (por cabeça, peso vivo em R$/kg ou rendimento de carcaça em R$/@), quebra, Funrural (padrão 1,5%, confira com seu contador), frete e comissão. Animais em carência só entram com confirmação explícita. Ao salvar, os animais saem do rebanho, a receita é lançada e o romaneio sai em PDF. Uma venda pode ser cancelada e tudo volta.
+- **Despesas:** visão por mês, por categoria, pagas e a pagar. Toda entrada no estoque pergunta se deve virar despesa (paga agora ou com vencimento).
+- **Funcionários:** cadastro com função, contrato (mensal, diarista, temporário), salário e dia de pagamento. Cada pagamento (salário, vale, diárias, 13º, férias) vira despesa em *Mão de obra*.
+- Listas longas usam paginação simples: o banco busca só a página pedida mais 1 registro, sem contar a tabela inteira.
 
 ## CIDASC / SIGEN+
 

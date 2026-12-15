@@ -1,5 +1,5 @@
 import { Sequencia } from '@/components/agro/animacoes';
-import { Campo, Selecao } from '@/components/agro/campo';
+import { Campo, Escolha, Selecao } from '@/components/agro/campo';
 import { Confirmar } from '@/components/agro/confirmar';
 import { Indicador, Selo } from '@/components/agro/indicador';
 import { NivelEstoque } from '@/components/agro/nivel-estoque';
@@ -88,7 +88,8 @@ export default function ProdutoShow({ produto: p, movimentos, opcoes }: Props) {
 }
 
 function ModalMovimento({ tipo, produto: p, opcoes, onFechar }: { tipo: null | 'entrada' | 'saida'; produto: Props['produto']; opcoes: Props['opcoes']; onFechar: () => void }) {
-    const { data: d, setData, post, processing, errors, reset } = useForm({ quantidade: '', custo_unitario: p.custo_medio ? String(p.custo_medio) : '', lote_fabricante: '', validade: '', data: hojeIso(), nota_fiscal: '', contato_id: '', motivo: 'trato', produto_lote_id: '', lote_id: '', observacao: '' });
+    const { data: d, setData, post, processing, errors, reset } = useForm({ quantidade: '', custo_unitario: p.custo_medio ? String(p.custo_medio) : '', lote_fabricante: '', validade: '', data: hojeIso(), nota_fiscal: '', contato_id: '', motivo: 'trato', produto_lote_id: '', lote_id: '', observacao: '', lancar_despesa: true, despesa_paga: true, vencimento: '' });
+    const totalCompra = Number(d.quantidade || 0) * Number(d.custo_unitario || 0);
     if (!tipo) return null;
     const enviar = (e: React.FormEvent) => {
         e.preventDefault();
@@ -119,6 +120,20 @@ function ModalMovimento({ tipo, produto: p, opcoes, onFechar }: { tipo: null | '
                         <Campo rotulo="Data" erro={errors.data}><Input type="date" max={hojeIso()} value={d.data} onChange={(e) => setData('data', e.target.value)} /></Campo>
                         <Campo rotulo="Observação" erro={errors.observacao}><Input value={d.observacao} onChange={(e) => setData('observacao', e.target.value)} /></Campo>
                     </div>
+                    {tipo === 'entrada' && (
+                        <div className="cartao-capim space-y-3 p-4">
+                            <Campo rotulo={`Lançar também em Despesas?${totalCompra > 0 ? ` (${totalCompra.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})` : ''}`}>
+                                <Escolha valor={d.lancar_despesa ? 's' : 'n'} onChange={(v) => setData('lancar_despesa', v === 's')} opcoes={[{ valor: 's', rotulo: 'Sim, lançar' }, { valor: 'n', rotulo: 'Não' }]} />
+                            </Campo>
+                            {d.lancar_despesa && totalCompra <= 0 && <p className="text-sm font-semibold">Coloque o custo por {p.unidade} para lançar o valor da compra.</p>}
+                            {d.lancar_despesa && totalCompra > 0 && (
+                                <>
+                                    <Escolha valor={d.despesa_paga ? 's' : 'n'} onChange={(v) => setData('despesa_paga', v === 's')} opcoes={[{ valor: 's', rotulo: 'Já paguei' }, { valor: 'n', rotulo: 'Vou pagar depois' }]} />
+                                    {!d.despesa_paga && <Campo rotulo="Vencimento" erro={errors.vencimento}><Input type="date" value={d.vencimento} onChange={(e) => setData('vencimento', e.target.value)} /></Campo>}
+                                </>
+                            )}
+                        </div>
+                    )}
                     <p className="text-muted-foreground text-sm">Aplicações de vacinas e remédios dão baixa sozinhas quando registradas em Sanidade.</p>
                     <Button type="submit" size="lg" className="w-full" disabled={processing}>Salvar {tipo}</Button>
                 </form>

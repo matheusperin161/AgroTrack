@@ -14,7 +14,7 @@ export default function ProdutoForm({ produto, categorias, unidades, vias, medic
     const { data, setData, post, put, processing, errors } = useForm({
         nome: v('nome'), categoria: v('categoria', 'vacina'), unidade: v('unidade', 'ml'), fabricante: v('fabricante'), principio_ativo: v('principio_ativo'),
         fornecedor_id: v('fornecedor_id'), carencia_dias: v('carencia_dias', 0), dose_padrao: v('dose_padrao'), via_padrao: v('via_padrao'), estoque_minimo: v('estoque_minimo', 0), ativo: v('ativo', true),
-        quantidade_inicial: '', custo_unitario: '', lote_fabricante: '', validade: '', nota_fiscal: '',
+        quantidade_inicial: '', custo_unitario: '', lote_fabricante: '', validade: '', nota_fiscal: '', lancar_despesa: true, despesa_paga: true, vencimento: '',
     });
     const medicamento = medicamentos.includes(data.categoria);
     const set = (k: keyof typeof data) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setData(k, e.target.value as never);
@@ -50,6 +50,15 @@ export default function ProdutoForm({ produto, categorias, unidades, vias, medic
                             <Campo rotulo="Lote do fabricante" erro={errors.lote_fabricante}><Input value={data.lote_fabricante} onChange={set('lote_fabricante')} /></Campo>
                             <Campo rotulo="Validade" erro={errors.validade}><Input type="date" value={data.validade} onChange={set('validade')} /></Campo>
                         </div>
+                        {Number(data.quantidade_inicial) > 0 && Number(data.custo_unitario) > 0 && (
+                            <div className="cartao-capim space-y-3 p-4">
+                                <Campo rotulo={`Lançar esta compra em Despesas? (${(Number(data.quantidade_inicial) * Number(data.custo_unitario)).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})`}>
+                                    <Escolha valor={data.lancar_despesa ? 's' : 'n'} onChange={(v) => setData('lancar_despesa', (v === 's') as never)} opcoes={[{ valor: 's', rotulo: 'Sim, lançar' }, { valor: 'n', rotulo: 'Não (já tinha em estoque)' }]} />
+                                </Campo>
+                                {data.lancar_despesa && <Escolha valor={data.despesa_paga ? 's' : 'n'} onChange={(v) => setData('despesa_paga', (v === 's') as never)} opcoes={[{ valor: 's', rotulo: 'Já paguei' }, { valor: 'n', rotulo: 'Vou pagar depois' }]} />}
+                                {data.lancar_despesa && !data.despesa_paga && <Campo rotulo="Vencimento" erro={errors.vencimento}><Input type="date" value={data.vencimento} onChange={set('vencimento')} /></Campo>}
+                            </div>
+                        )}
                     </>
                 )}
                 {produto && <Interruptor marcado={!!data.ativo} onChange={(x) => setData('ativo', x as never)} rotulo="Produto ativo" descricao="Inativos não aparecem para aplicação" />}

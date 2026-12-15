@@ -54,12 +54,12 @@ export interface SharedData {
     [key: string]: unknown;
 }
 
+/** Resultado de simplePaginate(): busca a página + 1 registro, sem COUNT. */
 export interface Paginado<T> {
     data: T[];
-    links: { url: string | null; label: string; active: boolean }[];
     current_page: number;
-    last_page: number;
-    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
     from: number | null;
     to: number | null;
 }

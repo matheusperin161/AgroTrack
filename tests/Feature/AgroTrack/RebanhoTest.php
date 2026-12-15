@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Animal;
+use App\Models\Produto;
 use App\Models\Propriedade;
 use App\Models\User;
 use App\Services\Importacao\ImportacaoAnimais;
@@ -57,11 +58,11 @@ it('isola os dados entre fazendas', function () {
     $alheio = Animal::factory()->create(['brinco' => 'B1', 'propriedade_id' => $outra->id]);
 
     $this->get(route('animais.index'))->assertOk()
-        ->assertInertia(fn ($page) => $page->where('animais.total', 1));
+        ->assertInertia(fn ($page) => $page->has('animais.data', 1)->where('totalAtivos', 1));
     $this->get(route('animais.show', $alheio->id))->assertNotFound();
     $this->get(route('animais.show', $meu->id))->assertOk();
 
-    $produtoAlheio = \App\Models\Produto::factory()->create(['propriedade_id' => $outra->id]);
+    $produtoAlheio = Produto::factory()->create(['propriedade_id' => $outra->id]);
     $this->get(route('estoque.show', $produtoAlheio->id))->assertNotFound();
     $this->post(route('estoque.saida', $produtoAlheio->id), ['quantidade' => 1, 'motivo' => 'ajuste'])->assertNotFound();
     $this->get(route('pesagens.animal', ['brinco' => 'B1']))->assertNotFound();
