@@ -79,6 +79,8 @@ php artisan serve
 ```
 Abra **http://localhost:8000**.
 
+> **PHP 8.6:** o `brianium/paratest` (usado só pelos testes, via Pest) ainda não aceita o PHP 8.6. Até sair uma versão nova, instale com `composer install --ignore-platform-req=php`. Em produção, `composer install --no-dev` não precisa disso.
+
 Para desenvolver com recarregamento automático, rode em dois terminais: `php artisan serve` e `npm run dev`.
 
 ---
