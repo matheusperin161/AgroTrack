@@ -2,6 +2,10 @@
 
 return [
     'demo' => env('AGROTRACK_DEMO', false),
+
+    // Ao ler nota fiscal pela câmera: consulta o nome da empresa pelo CNPJ (BrasilAPI)
+    // e abre a página da NFC-e na Sefaz para pegar o total. false = só o que está no código.
+    'consultas_externas' => env('AGROTRACK_CONSULTAS_EXTERNAS', true),
     // Envia alertas críticos por e-mail ao proprietário/gerentes
     'alertas_email' => env('AGROTRACK_ALERTAS_EMAIL', false),
 

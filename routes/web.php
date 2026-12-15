@@ -94,6 +94,7 @@ Route::middleware(['auth'])->group(function () {
     Route::put('despesas/{despesa}', [DespesaController::class, 'update'])->name('despesas.update');
     Route::delete('despesas/{despesa}', [DespesaController::class, 'destroy'])->name('despesas.destroy');
     Route::post('despesas/{despesa}/pagar', [DespesaController::class, 'pagar'])->name('despesas.pagar');
+    Route::post('despesas/ler-codigo', [DespesaController::class, 'lerCodigo'])->name('despesas.ler-codigo');
     Route::post('despesas/categorias', [DespesaController::class, 'categoria'])->name('despesas.categorias');
 
     // Cadastros

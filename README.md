@@ -178,6 +178,8 @@ Há um **modelo de planilha** para baixar na própria tela, com uma aba explican
 
 - **Vendas:** escolha os animais (por lote ou brinco), o tipo de venda (por cabeça, peso vivo em R$/kg ou rendimento de carcaça em R$/@), quebra, Funrural (padrão 1,5%, confira com seu contador), frete e comissão. Animais em carência só entram com confirmação explícita. Ao salvar, os animais saem do rebanho, a receita é lançada e o romaneio sai em PDF. Uma venda pode ser cancelada e tudo volta.
 - **Despesas:** visão por mês, por categoria, pagas e a pagar. Toda entrada no estoque pergunta se deve virar despesa (paga agora ou com vencimento).
+- **Ler boleto ou nota pela câmera:** em Despesas, *Ler boleto ou nota* abre a câmera. Boleto bancário traz banco, valor e vencimento; conta de luz/água/telefone traz o valor; QR code de cupom (NFC-e) e código de barras da NF-e trazem o CNPJ do emitente, número e, quando possível, valor e data. Também dá para colar a linha digitável. O sistema avisa se o documento já foi lançado. Para completar nome do fornecedor e total da NFC-e, consulta a BrasilAPI (dados públicos do CNPJ) e a página da Sefaz; desligue com `AGROTRACK_CONSULTAS_EXTERNAS=false`. A câmera só funciona em `https` (ou `localhost`).
+- **Comprador e fornecedor:** digite o nome direto na venda ou na despesa; se não existir, é cadastrado ao salvar.
 - **Funcionários:** cadastro com função, contrato (mensal, diarista, temporário), salário e dia de pagamento. Cada pagamento (salário, vale, diárias, 13º, férias) vira despesa em *Mão de obra*.
 - Listas longas usam paginação simples: o banco busca só a página pedida mais 1 registro, sem contar a tabela inteira.
 

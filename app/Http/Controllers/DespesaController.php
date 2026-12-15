@@ -7,6 +7,7 @@ use App\Models\Contato;
 use App\Models\Funcionario;
 use App\Models\LancamentoFinanceiro;
 use App\Models\Lote;
+use App\Services\LeitorDocumentoFiscal;
 use App\Support\PropriedadeAtual;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -74,6 +75,14 @@ class DespesaController extends Controller
         return back()->with('sucesso', 'Despesa atualizada!');
     }
 
+    /** Lê o QR code / código de barras que a câmera capturou e devolve os campos sugeridos. */
+    public function lerCodigo(Request $request, LeitorDocumentoFiscal $leitor)
+    {
+        $d = $request->validate(['codigo' => ['required', 'string', 'max:2000']]);
+
+        return response()->json($leitor->ler($d['codigo']));
+    }
+
     public function pagar(LancamentoFinanceiro $despesa)
     {
         abort_unless($despesa->tipo === 'despesa', 404);
@@ -138,9 +147,15 @@ class DespesaController extends Controller
             'funcionario_id' => ['nullable', Rule::exists('funcionarios', 'id')->where('propriedade_id', $prop)],
             'contato_id' => ['nullable', Rule::exists('contatos', 'id')->where('propriedade_id', $prop)],
             'lote_id' => ['nullable', Rule::exists('lotes', 'id')->where('propriedade_id', $prop)],
-            'referencia' => ['nullable', 'string', 'max:30'],
+            'contato_nome' => ['nullable', 'string', 'max:120'],
+            'contato_documento' => ['nullable', 'string', 'max:20'],
+            'referencia' => ['nullable', 'string', 'max:60'],
             'observacoes' => ['nullable', 'string', 'max:1000'],
-        ], [], ['descricao' => 'descrição', 'categoria_id' => 'categoria']);
+        ], [], ['descricao' => 'descrição', 'categoria_id' => 'categoria', 'contato_nome' => 'fornecedor']);
+        if ($request->has('contato_nome')) {
+            $d['contato_id'] = Contato::resolver(null, $d['contato_nome'] ?? null, 'fornecedor', $d['contato_documento'] ?? null);
+        }
+        unset($d['contato_nome'], $d['contato_documento']);
         $pago = $request->boolean('pago', true);
         $d['pago_em'] = $pago ? ($d['data']) : null;
         $d['vencimento'] = $pago ? null : ($d['vencimento'] ?? $d['data']);

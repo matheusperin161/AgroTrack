@@ -1,6 +1,9 @@
 import { ItemSequencia, Sequencia } from '@/components/agro/animacoes';
 import { Cabecalho } from '@/components/agro/cabecalho';
 import { Campo, Escolha, Selecao } from '@/components/agro/campo';
+import { CampoContato, contatoNovo } from '@/components/agro/campo-contato';
+import { LeitorCodigo } from '@/components/agro/leitor-codigo';
+import { http } from '@/lib/http';
 import { Confirmar } from '@/components/agro/confirmar';
 import { EstadoVazio } from '@/components/agro/estado-vazio';
 import { Indicador, Selo } from '@/components/agro/indicador';
@@ -15,8 +18,8 @@ import { cn } from '@/lib/utils';
 import type { Opcao, Paginado } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { Check, ChevronLeft, ChevronRight, Pencil, Plus, Receipt, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Check, ChevronLeft, ChevronRight, Loader2, Pencil, Plus, Receipt, ScanLine, Trash2, TriangleAlert } from 'lucide-react';
+import { useCallback, useState } from 'react';
 
 export type Despesa = {
     id: number; descricao: string; referencia: string | null; valor: number; data: string; vencimento: string | null; pago_em: string | null;
@@ -38,7 +41,7 @@ function mudarMes(mes: string, delta: number) {
 }
 
 export default function Despesas({ despesas, filtros, resumo, porCategoria, ultimosMeses, opcoes }: Props) {
-    const [editando, setEditando] = useState<Despesa | null | 'nova'>(null);
+    const [editando, setEditando] = useState<Despesa | null | 'nova' | 'ler'>(null);
     const [excluir, setExcluir] = useState<Despesa | null>(null);
     const filtrar = (f: Partial<Props['filtros']>) => router.get(route('despesas.index'), { ...filtros, ...f }, { preserveState: true, preserveScroll: true });
     const max = Math.max(1, ...ultimosMeses.map((m) => m.total));
@@ -46,7 +49,7 @@ export default function Despesas({ despesas, filtros, resumo, porCategoria, ulti
     return (
         <AppLayout>
             <Head title="Despesas" />
-            <Cabecalho titulo="Despesas" icone={<Receipt />} subtitulo="Tudo o que sai do caixa da fazenda." acoes={<Button onClick={() => setEditando('nova')}><Plus /> Nova despesa</Button>} />
+            <Cabecalho titulo="Despesas" icone={<Receipt />} subtitulo="Tudo o que sai do caixa da fazenda." acoes={<div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setEditando('ler')}><ScanLine /> Ler boleto ou nota</Button><Button onClick={() => setEditando('nova')}><Plus /> Nova despesa</Button></div>} />
 
             <div className="mb-5 flex items-center justify-center gap-2">
                 <Button variant="outline" size="icon" aria-label="Mês anterior" onClick={() => filtrar({ mes: mudarMes(filtros.mes, -1) })}><ChevronLeft /></Button>
@@ -123,25 +126,78 @@ export default function Despesas({ despesas, filtros, resumo, porCategoria, ulti
             )}
             <Paginacao pagina={despesas} />
 
-            {editando && <FormDespesa key={editando === 'nova' ? 'n' : editando.id} despesa={editando === 'nova' ? null : editando} opcoes={opcoes} onFechar={() => setEditando(null)} />}
+            {editando && <FormDespesa key={typeof editando === 'string' ? editando : editando.id} despesa={typeof editando === 'string' ? null : editando} lerAoAbrir={editando === 'ler'} opcoes={opcoes} onFechar={() => setEditando(null)} />}
             <Confirmar aberto={!!excluir} onFechar={() => setExcluir(null)} onConfirmar={() => excluir && router.delete(route('despesas.destroy', excluir.id), { preserveScroll: true, onSuccess: () => setExcluir(null) })} titulo="Excluir esta despesa?" texto={excluir ? `${excluir.descricao} · ${moeda(excluir.valor)}` : ''} />
         </AppLayout>
     );
 }
 
-function FormDespesa({ despesa: d, opcoes, onFechar }: { despesa: Despesa | null; opcoes: Opcoes; onFechar: () => void }) {
+type Leitura = {
+    tipo: 'boleto' | 'conta' | 'nfce' | 'nfe' | 'desconhecido'; descricao?: string; valor?: number | null; data?: string | null; vencimento?: string | null;
+    pago?: boolean; forma_pagamento?: string; categoria_id?: number | null; fornecedor_nome?: string; fornecedor_documento?: string; referencia?: string; duplicada?: boolean; aviso?: string | null;
+};
+const NOME_LEITURA: Record<string, string> = { boleto: 'Boleto', conta: 'Conta de consumo / tributo', nfce: 'Cupom fiscal (NFC-e)', nfe: 'Nota fiscal (NF-e)' };
+
+function FormDespesa({ despesa: d, opcoes, onFechar, lerAoAbrir = false }: { despesa: Despesa | null; opcoes: Opcoes; onFechar: () => void; lerAoAbrir?: boolean }) {
     const [novaCat, setNovaCat] = useState('');
+    const [lendo, setLendo] = useState(lerAoAbrir);
+    const [buscando, setBuscando] = useState(false);
+    const [digitado, setDigitado] = useState('');
+    const [leitura, setLeitura] = useState<Leitura | null>(null);
     const f = useForm({
         descricao: d?.descricao ?? '', valor: d ? String(d.valor) : '', data: d?.data ?? hojeIso(), categoria_id: d?.categoria_id ? String(d.categoria_id) : '',
         pago: d ? !!d.pago_em : true, vencimento: d?.vencimento ?? '', forma_pagamento: d?.forma_pagamento ?? '', funcionario_id: d?.funcionario_id ? String(d.funcionario_id) : '',
-        contato_id: d?.contato_id ? String(d.contato_id) : '', referencia: d?.referencia ?? '', observacoes: d?.observacoes ?? '',
+        contato_nome: d?.contato ?? '', contato_documento: '', referencia: d?.referencia ?? '', observacoes: d?.observacoes ?? '',
     });
     const salvar = (e: React.FormEvent) => { e.preventDefault(); const op = { preserveScroll: true, onSuccess: onFechar }; if (d) f.put(route('despesas.update', d.id), op); else f.post(route('despesas.store'), op); };
+    const interpretar = useCallback(async (codigo: string) => {
+        setBuscando(true);
+        const r = await http<Leitura>(route('despesas.ler-codigo'), { method: 'POST', corpo: { codigo } });
+        setBuscando(false);
+        const l: Leitura = r.ok ? r.dados : { tipo: 'desconhecido', aviso: 'Não consegui ler esse código agora. Tente de novo.' };
+        setLeitura(l);
+        if (l.tipo === 'desconhecido') return;
+        f.setData((x) => ({
+            ...x,
+            descricao: l.descricao ?? x.descricao,
+            valor: l.valor ? l.valor.toFixed(2) : x.valor,
+            data: l.data ?? x.data,
+            pago: l.pago ?? x.pago,
+            vencimento: l.vencimento ?? x.vencimento,
+            forma_pagamento: l.forma_pagamento ?? x.forma_pagamento,
+            categoria_id: l.categoria_id ? String(l.categoria_id) : x.categoria_id,
+            contato_nome: l.fornecedor_nome ?? x.contato_nome,
+            contato_documento: l.fornecedor_documento ?? x.contato_documento,
+            referencia: l.referencia ?? x.referencia,
+        }));
+        setDigitado('');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    const fecharLeitor = useCallback(() => setLendo(false), []);
     return (
-        <Dialog open onOpenChange={(v) => !v && onFechar()}>
+        <Dialog open onOpenChange={(v) => !v && !lendo && onFechar()}>
             <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-2xl sm:max-w-xl">
                 <DialogHeader><DialogTitle className="text-xl">{d ? 'Editar despesa' : 'Nova despesa'}</DialogTitle></DialogHeader>
+                <LeitorCodigo aberto={lendo} onFechar={fecharLeitor} onLeitura={interpretar} modo="documento" titulo="Ler boleto ou nota" descricao="Aponte para o código de barras do boleto ou para o QR code do cupom/nota. Deite o celular para boletos." />
                 <form onSubmit={salvar} className="space-y-4">
+                    {!d && (
+                        <div className="bg-muted space-y-3 rounded-2xl p-3">
+                            <Button type="button" size="lg" className="w-full" onClick={() => setLendo(true)} disabled={buscando}>
+                                {buscando ? <Loader2 className="animate-spin" /> : <ScanLine />} {buscando ? 'Lendo o código...' : 'Ler QR code ou código de barras'}
+                            </Button>
+                            <div className="flex gap-2">
+                                <Input value={digitado} onChange={(e) => setDigitado(e.target.value)} placeholder="Ou cole a linha digitável / chave da nota" aria-label="Código do boleto ou chave da nota" inputMode="numeric" />
+                                <Button type="button" variant="outline" disabled={digitado.replace(/\D/g, '').length < 44 || buscando} onClick={() => interpretar(digitado)}>Ler</Button>
+                            </div>
+                            {leitura && (
+                                <div className={cn('rounded-xl p-3 text-sm', leitura.tipo === 'desconhecido' || leitura.duplicada ? 'bg-terra/10 text-terra' : 'bg-broto/15 text-mata dark:text-broto')}>
+                                    {leitura.tipo !== 'desconhecido' && <p className="font-semibold"><Check className="mr-1 inline size-4" />{NOME_LEITURA[leitura.tipo]} lido. Confira e salve.</p>}
+                                    {leitura.duplicada && <p className="font-semibold"><TriangleAlert className="mr-1 inline size-4" />Este documento já foi lançado antes.</p>}
+                                    {leitura.aviso && <p>{leitura.aviso}</p>}
+                                </div>
+                            )}
+                        </div>
+                    )}
                     <Campo rotulo="O que foi pago" obrigatorio erro={f.errors.descricao}><Input autoFocus value={f.data.descricao} onChange={(e) => f.setData('descricao', e.target.value)} placeholder="Ex.: Diesel do trator" /></Campo>
                     <div className="grid grid-cols-2 gap-4">
                         <Campo rotulo="Valor (R$)" obrigatorio erro={f.errors.valor}><Input type="number" inputMode="decimal" step="0.01" min={0} value={f.data.valor} onChange={(e) => f.setData('valor', e.target.value)} className="text-xl font-bold" /></Campo>
@@ -155,7 +211,7 @@ function FormDespesa({ despesa: d, opcoes, onFechar }: { despesa: Despesa | null
                     {!f.data.pago && <Campo rotulo="Vencimento" erro={f.errors.vencimento}><Input type="date" value={f.data.vencimento} onChange={(e) => f.setData('vencimento', e.target.value)} /></Campo>}
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Campo rotulo="Forma de pagamento" erro={f.errors.forma_pagamento}><Selecao value={f.data.forma_pagamento} onChange={(e) => f.setData('forma_pagamento', e.target.value)}><option value="">Não informada</option>{Object.entries(opcoes.formas).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Selecao></Campo>
-                        <Campo rotulo="Fornecedor / quem recebeu" erro={f.errors.contato_id}><Selecao value={f.data.contato_id} onChange={(e) => f.setData('contato_id', e.target.value)}><option value="">Não informado</option>{opcoes.contatos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</Selecao></Campo>
+                        <Campo rotulo="Fornecedor / quem recebeu" erro={f.errors.contato_nome} dica={contatoNovo(f.data.contato_nome, opcoes.contatos) ? 'Novo: será cadastrado ao salvar.' : undefined}><CampoContato valor={f.data.contato_nome} onChange={(v) => f.setData('contato_nome', v)} opcoes={opcoes.contatos} /></Campo>
                         <Campo rotulo="Funcionário (se for mão de obra)" erro={f.errors.funcionario_id}><Selecao value={f.data.funcionario_id} onChange={(e) => f.setData('funcionario_id', e.target.value)}><option value="">Nenhum</option>{opcoes.funcionarios.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</Selecao></Campo>
                         <Campo rotulo="Nota / referência" erro={f.errors.referencia}><Input value={f.data.referencia} onChange={(e) => f.setData('referencia', e.target.value)} /></Campo>
                     </div>

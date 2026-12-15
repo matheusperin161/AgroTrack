@@ -72,6 +72,9 @@ class VendaController extends Controller
             'itens.*.animal_id' => ['required', 'integer', Rule::exists('animais', 'id')->where('propriedade_id', $prop)],
             'itens.*.peso_kg' => ['nullable', 'numeric', 'min:0', 'max:2000'],
             'comprador_id' => ['nullable', Rule::exists('contatos', 'id')->where('propriedade_id', $prop)],
+            'comprador_nome' => ['nullable', 'string', 'max:120'],
+            'comprador_documento' => ['nullable', 'string', 'max:20'],
+            'comprador_cidade' => ['nullable', 'string', 'max:80'],
             'preco_cabeca' => [Rule::requiredIf($tipo === 'cabeca'), 'nullable', 'numeric', 'gt:0'],
             'preco_kg' => [Rule::requiredIf($tipo === 'peso_vivo'), 'nullable', 'numeric', 'gt:0'],
             'preco_arroba' => [Rule::requiredIf($tipo === 'rendimento_carcaca'), 'nullable', 'numeric', 'gt:0'],
@@ -97,7 +100,10 @@ class VendaController extends Controller
             'preco_cabeca.required' => 'Informe o preço por cabeça.',
             'preco_kg.required' => 'Informe o preço por kg.',
             'preco_arroba.required' => 'Informe o preço da arroba.',
-        ], ['comprador_id' => 'comprador', 'gta' => 'GTA']);
+        ], ['comprador_id' => 'comprador', 'comprador_nome' => 'comprador', 'gta' => 'GTA']);
+
+        $d['comprador_id'] = Contato::resolver($d['comprador_id'] ?? null, $d['comprador_nome'] ?? null, 'comprador', $d['comprador_documento'] ?? null, ['cidade' => $d['comprador_cidade'] ?? null]);
+        unset($d['comprador_nome'], $d['comprador_documento'], $d['comprador_cidade']);
 
         $venda = Vendas::registrar($d);
 

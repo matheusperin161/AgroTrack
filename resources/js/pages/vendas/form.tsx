@@ -1,3 +1,4 @@
+import { CampoContato, contatoNovo } from '@/components/agro/campo-contato';
 import { Cabecalho } from '@/components/agro/cabecalho';
 import { Campo, Escolha, Interruptor, Selecao } from '@/components/agro/campo';
 import { Selo } from '@/components/agro/indicador';
@@ -23,7 +24,7 @@ export default function NovaVenda({ animais, preSelecionados, lotes, compradores
     const [filtro, setFiltro] = useState('');
     const [pesos, setPesos] = useState<Record<number, string>>(() => Object.fromEntries(animais.map((a) => [a.id, a.peso ? String(a.peso) : ''])));
     const f = useForm({
-        data: hojeIso(), tipo_venda: 'rendimento_carcaca', comprador_id: '', ids: preSelecionados,
+        data: hojeIso(), tipo_venda: 'rendimento_carcaca', comprador_nome: '', comprador_documento: '', comprador_cidade: '', ids: preSelecionados,
         preco_cabeca: '', preco_kg: '', preco_arroba: padroes.preco_arroba ? String(padroes.preco_arroba) : '',
         quebra_percentual: '3', peso_vivo_embarque_kg: '', peso_carcaca_fria_kg: '', rendimento_esperado: String(padroes.rendimento),
         funrural_percentual: String(padroes.funrural), desconto_frete: '', desconto_comissao: '', outros_descontos: '', bonificacoes: '', bonificacao_descricao: '',
@@ -127,7 +128,13 @@ export default function NovaVenda({ animais, preSelecionados, lotes, compradores
                                         {campo('desconto_comissao', 'Comissão (R$)')}
                                         {campo('outros_descontos', 'Outros descontos (R$)')}
                                         {campo('bonificacoes', 'Bonificação (R$)', {}, 'Ex.: prêmio por acabamento')}
-                                        <Campo rotulo="Comprador" erro={f.errors.comprador_id}><Selecao value={d.comprador_id} onChange={(e) => f.setData('comprador_id', e.target.value)}><option value="">Não informado</option>{compradores.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</Selecao></Campo>
+                                        <Campo rotulo="Comprador / frigorífico" erro={f.errors.comprador_nome} dica={contatoNovo(d.comprador_nome, compradores) ? 'Comprador novo: será cadastrado ao salvar.' : undefined}><CampoContato valor={d.comprador_nome} onChange={(v) => f.setData('comprador_nome', v)} opcoes={compradores} placeholder="Escolha ou digite o nome" /></Campo>
+                                        {contatoNovo(d.comprador_nome, compradores) && (
+                                            <>
+                                                <Campo rotulo="CPF/CNPJ do comprador" erro={f.errors.comprador_documento}><Input value={d.comprador_documento} onChange={(e) => f.setData('comprador_documento', e.target.value)} inputMode="numeric" placeholder="Opcional" /></Campo>
+                                                <Campo rotulo="Cidade do comprador" erro={f.errors.comprador_cidade}><Input value={d.comprador_cidade} onChange={(e) => f.setData('comprador_cidade', e.target.value)} placeholder="Opcional" /></Campo>
+                                            </>
+                                        )}
                                         <Campo rotulo="Data da venda" erro={f.errors.data}><Input type="date" max={hojeIso()} value={d.data} onChange={(e) => f.setData('data', e.target.value)} /></Campo>
                                         <Campo rotulo="Forma de pagamento"><Selecao value={d.forma_pagamento} onChange={(e) => f.setData('forma_pagamento', e.target.value)}>{Object.entries(formas).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Selecao></Campo>
                                         {campo('prazo_dias', 'Prazo para receber (dias)', { step: '1' }, '0 = à vista')}
