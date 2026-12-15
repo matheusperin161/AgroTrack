@@ -28,10 +28,7 @@ class DashboardController extends Controller
         $arrobasTotal = $pesos->sum(fn ($p) => Desempenho::arrobas($p));
         $gmds = Desempenho::gmdPorAnimal()->pluck('gmd')->filter(fn ($g) => $g !== null);
 
-        $evolucao = Pesagem::query()->whereHas('animal', fn ($q) => $q->where('status', 'ativo'))
-            ->where('data', '>=', today()->subMonths(11)->startOfMonth())
-            ->selectRaw("to_char(date_trunc('month', data), 'YYYY-MM') as mes, round(avg(peso_kg)::numeric, 1) as peso_medio")
-            ->groupBy('mes')->orderBy('mes')->get();
+        $evolucao = Desempenho::evolucaoPesoMedio();
 
         return Inertia::render('dashboard', [
             'indicadores' => [

@@ -143,4 +143,28 @@ class Desempenho
             ];
         });
     }
+
+    /**
+     * Peso médio do rebanho ativo ao fim de cada mês (últimos 12 meses),
+     * usando a pesagem mais recente de cada animal até aquela data.
+     */
+    public static function evolucaoPesoMedio(int $meses = 12): Collection
+    {
+        $sql = <<<'SQL'
+            select to_char(m, 'YYYY-MM') as mes, round(avg(ult.peso_kg)::numeric, 1) as peso_medio, count(*) as animais
+            from generate_series(date_trunc('month', current_date) - (? || ' months')::interval, date_trunc('month', current_date), interval '1 month') as m
+            cross join lateral (
+                select distinct on (p.animal_id) p.peso_kg
+                from pesagens p
+                join animais a on a.id = p.animal_id
+                where a.propriedade_id = ? and a.status = 'ativo' and a.deleted_at is null
+                  and p.data < m + interval '1 month'
+                order by p.animal_id, p.data desc, p.id desc
+            ) ult
+            group by m
+            order by m
+        SQL;
+
+        return collect(DB::select($sql, [$meses - 1, PropriedadeAtual::id()]));
+    }
 }

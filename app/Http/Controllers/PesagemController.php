@@ -32,10 +32,7 @@ class PesagemController extends Controller
                 'brinco' => $p->animal->brinco, 'nome' => $p->animal->nome, 'animal_id' => $p->animal_id]);
 
         // Evolução do peso médio por mês (últimos 12 meses)
-        $evolucao = Pesagem::query()->whereHas('animal')
-            ->where('data', '>=', today()->subMonths(12)->startOfMonth())
-            ->selectRaw("to_char(date_trunc('month', data), 'YYYY-MM') as mes, round(avg(peso_kg)::numeric, 1) as peso_medio, count(*) as qtd")
-            ->groupBy('mes')->orderBy('mes')->get();
+        $evolucao = Desempenho::evolucaoPesoMedio();
 
         return Inertia::render('pesagens/index', [
             'melhores' => $ranking->take(10),

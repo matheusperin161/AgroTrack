@@ -39,15 +39,18 @@ class Raca extends Model
         });
     }
 
-    /** GLB a carregar: específico da raça se existir, senão o modelo base. */
-    public function getModeloUrlAttribute(): string
+    /**
+     * GLB específico da raça (campo modelo_3d ou /models/racas/{slug}.glb).
+     * Null = o frontend desenha o bovino procedural com os parâmetros da raça.
+     */
+    public function getModeloUrlAttribute(): ?string
     {
         if ($this->modelo_3d) {
             return $this->modelo_3d;
         }
         $especifico = "models/racas/{$this->slug}.glb";
 
-        return file_exists(public_path($especifico)) ? '/'.$especifico : '/models/bovino-base.glb';
+        return file_exists(public_path($especifico)) ? '/'.$especifico : null;
     }
 
     public function animais()

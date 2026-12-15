@@ -1,0 +1,17 @@
+Modelos 3D por raça (opcional)
+==============================
+
+Coloque aqui um arquivo GLB por raça, com o nome igual ao "slug" da raça:
+
+  nelore.glb, angus.glb, hereford.glb, crioulo-lageano.glb ...
+
+Regras:
+- Até 2 MB por arquivo, de preferência com compressão Draco
+  (ex.: npx gltf-transform optimize entrada.glb nelore.glb --compress draco).
+- O animal deve estar de lado, com a frente virada para +X, em pé sobre o
+  plano Y = 0 e com cerca de 2,2 unidades de comprimento.
+- Para o sistema conseguir trocar a cor da pelagem, dê aos materiais da pele
+  um nome que contenha "pelagem" (ex.: "pelagem", "pelagem_cabeca").
+
+Se não existir o arquivo da raça, o AgroTrack desenha o bovino procedural
+(em código), ajustando cor, cupim, chifres e porte conforme o cadastro da raça.
