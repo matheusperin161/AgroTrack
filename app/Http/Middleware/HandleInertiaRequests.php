@@ -2,49 +2,45 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Foundation\Inspiring;
+use App\Models\Alerta;
+use App\Models\Pendencia;
+use App\Support\PropriedadeAtual;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
-    /**
-     * The root template that's loaded on the first page visit.
-     *
-     * @see https://inertiajs.com/server-side-setup#root-template
-     *
-     * @var string
-     */
     protected $rootView = 'app';
 
-    /**
-     * Determines the current asset version.
-     *
-     * @see https://inertiajs.com/asset-versioning
-     */
     public function version(Request $request): ?string
     {
         return parent::version($request);
     }
 
-    /**
-     * Define the props that are shared by default.
-     *
-     * @see https://inertiajs.com/shared-data
-     *
-     * @return array<string, mixed>
-     */
     public function share(Request $request): array
     {
-        [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
+        $user = $request->user();
+        $prop = PropriedadeAtual::get();
 
-        return array_merge(parent::share($request), [
+        return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'perfil' => $user ? $user->perfil() : null,
+                'pode_gerenciar' => $user ? $user->podeGerenciar() : false,
             ],
-        ]);
+            'propriedade' => $prop ? $prop->only(['id', 'nome', 'cotacao_arroba', 'meta_peso_abate_kg', 'rendimento_carcaca_padrao', 'codigo_estabelecimento']) : null,
+            'propriedades' => $user ? $user->propriedades()->get(['propriedades.id', 'nome']) : [],
+            'contadores' => fn () => $prop ? [
+                'alertas' => Alerta::naoLidos()->count(),
+                'pendencias_atrasadas' => Pendencia::abertas()->where('data_prevista', '<', today())->count(),
+            ] : null,
+            'flash' => [
+                'sucesso' => fn () => $request->session()->get('sucesso'),
+                'erro' => fn () => $request->session()->get('erro'),
+                'desfazer' => fn () => $request->session()->get('desfazer'),
+            ],
+        ];
     }
 }

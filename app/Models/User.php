@@ -21,6 +21,15 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'telefone',
+        'propriedade_atual_id',
+    ];
+
+    public const PERFIS = [
+        'proprietario' => 'Proprietário',
+        'gerente' => 'Gerente',
+        'operador' => 'Peão / operador',
+        'veterinario' => 'Veterinário',
     ];
 
     /**
@@ -44,5 +53,27 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function propriedades()
+    {
+        return $this->belongsToMany(Propriedade::class)->withPivot('perfil')->withTimestamps();
+    }
+
+    public function propriedadeAtual()
+    {
+        return $this->belongsTo(Propriedade::class, 'propriedade_atual_id');
+    }
+
+    /** Perfil do usuário na propriedade atual. */
+    public function perfil(): ?string
+    {
+        return $this->propriedades()->whereKey($this->propriedade_atual_id)->first()?->pivot->perfil;
+    }
+
+    /** Operador (peão) só faz lançamentos: não edita cadastros nem exclui. */
+    public function podeGerenciar(): bool
+    {
+        return in_array($this->perfil(), ['proprietario', 'gerente'], true);
     }
 }
