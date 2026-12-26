@@ -25,6 +25,14 @@ class Pendencia extends Model
         return $this->belongsTo(Protocolo::class);
     }
 
+    /** Tarefas gerais da fazenda (sem animal) e as de animais que ainda estão no rebanho. */
+    public function scopeDoRebanhoAtivo($q, ?int $loteId = null)
+    {
+        return $q->where(fn ($w) => $w
+            ->whereHas('animal', fn ($a) => $a->where('status', 'ativo')->when($loteId, fn ($x) => $x->where('lote_id', $loteId)))
+            ->when(! $loteId, fn ($x) => $x->orWhereNull('pendencias.animal_id')));
+    }
+
     public function scopeAbertas($q)
     {
         return $q->where('pendencias.status', 'pendente');

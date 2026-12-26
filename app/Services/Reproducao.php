@@ -166,10 +166,12 @@ class Reproducao
             $bezerro = null;
             if (($d['tipo_parto'] ?? 'normal') !== 'natimorto') {
                 $racaPai = $cob?->semenRaca ?? $cob?->touro?->raca;
+                $porSemen = $cob && ! $cob->touro_id && $cob->tipo !== 'monta_natural';
                 $bezerro = Animal::create([
                     'brinco' => $d['brinco_cria'], 'brinco_cidasc' => $d['brinco_cidasc_cria'] ?? null, 'nome' => $d['nome_cria'] ?? null,
                     'sexo' => $d['sexo_cria'], 'data_nascimento' => $data, 'origem' => 'nascido', 'status' => 'ativo',
                     'mae_id' => $mae->id, 'pai_id' => $cob?->touro_id,
+                    'pai_inseminacao' => $porSemen, 'pai_semen' => $porSemen ? $cob->semen : null,
                     ...self::racaDaCria($mae->raca, $racaPai),
                     'lote_id' => $mae->lote_id, 'pasto_id' => $mae->pasto_id,
                     'peso_entrada_kg' => $d['peso_cria_kg'] ?? null,

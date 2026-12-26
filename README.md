@@ -22,7 +22,7 @@ A fazenda de exemplo só é criada se o `.env` tiver `AGROTRACK_DEMO=true` (padr
 - **E-mail:** `demo@agrotrack.com.br`
 - **Senha:** `agrotrack`
 
-Cada animal tem dois brincos: o **brinco da fazenda** (obrigatório, usado no manejo) e o **brinco CIDASC** (opcional, o oficial do SIGEN+). A busca do topo, a pesagem no curral e a importação aceitam os dois.
+Cada animal tem o **número do brinco** (obrigatório, usado no manejo), o **brinco CIDASC** (opcional, o oficial do SIGEN+) e o **brinco da fazenda (tatuagem)** (opcional). A busca do topo, a pesagem no curral e a importação aceitam os três.
 
 A fazenda de exemplo (Fazenda Boa Vista, Lages/SC) tem 52 animais, pesagens a cada ~60 dias, 10 produtos no estoque (um vencido, um vencendo e dois abaixo do mínimo), 4 protocolos sanitários e animais em carência. **O usuário demo só é criado fora de produção.**
 
@@ -30,7 +30,7 @@ A fazenda de exemplo (Fazenda Boa Vista, Lages/SC) tem 52 animais, pesagens a ca
 
 1. Apague os dados de exemplo: `php artisan agrotrack:limpar-exemplo` (ou recomece do zero com `php artisan migrate:fresh --seed`, com `AGROTRACK_DEMO=false`).
 2. Crie sua conta na tela de cadastro.
-3. Em **Rebanho → Importar planilha**, envie o PDF *Inventário de Animais* tirado do SIGEN+. O sistema lê o brinco CIDASC, o nº de manejo (vira o brinco da fazenda), o sexo e o nascimento, e preenche o código oficial e o município da propriedade se estiverem vazios.
+3. Em **Rebanho → Importar planilha**, envie o PDF *Inventário de Animais* tirado do SIGEN+. O sistema lê o brinco CIDASC, o nº de manejo (vira o número do brinco), o sexo e o nascimento, e preenche o código oficial e o município da propriedade se estiverem vazios.
 
 ---
 

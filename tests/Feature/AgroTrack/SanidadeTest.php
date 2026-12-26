@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Animal;
+use App\Models\Lote;
 use App\Models\Pendencia;
 use App\Models\Produto;
 use App\Models\Protocolo;
@@ -47,4 +48,26 @@ it('castração marca o animal como castrado', function () {
     $a = Animal::factory()->macho()->idadeMeses(14)->create();
     Sanidade::registrarProcedimento('castracao', [$a->id], ['data' => today()->toDateString()]);
     expect($a->fresh()->castrado)->toBeTrue();
+});
+
+it('adiciona tarefas próprias para a fazenda, um lote ou animais', function () {
+    $lote = Lote::create(['nome' => 'Recria']);
+    $noLote = Animal::factory()->count(2)->create(['lote_id' => $lote->id]);
+    $solto = Animal::factory()->create();
+    $url = route('sanidade.pendencias.store');
+
+    $this->post($url, ['titulo' => 'Arrumar a cerca', 'data_prevista' => today()->addDays(200)->toDateString(), 'para' => 'fazenda'])->assertSessionHasNoErrors();
+    $this->post($url, ['titulo' => 'Trocar de pasto', 'data_prevista' => today()->toDateString(), 'para' => 'lote', 'lote_id' => $lote->id])->assertSessionHasNoErrors();
+    $this->post($url, ['titulo' => 'Ver o casco', 'data_prevista' => today()->toDateString(), 'para' => 'animais', 'animais' => [$solto->id]])->assertSessionHasNoErrors();
+    $this->post($url, ['titulo' => '', 'data_prevista' => today()->subDay()->toDateString(), 'para' => 'animais'])
+        ->assertSessionHasErrors(['titulo', 'data_prevista', 'animais']);
+    expect(Pendencia::whereIn('animal_id', $noLote->pluck('id'))->count())->toBe(2);
+
+    $this->get(route('sanidade.pendencias'))->assertOk()->assertInertia(fn ($p) => $p->has('grupos', 3)->where('grupos.2.titulo', 'Arrumar a cerca')->where('grupos.2.itens.0.animal', null));
+    $this->get(route('sanidade.pendencias', ['lote_id' => $lote->id]))->assertInertia(fn ($p) => $p->has('grupos', 1));
+    $this->get(route('dashboard'))->assertOk();
+
+    $geral = Pendencia::whereNull('animal_id')->first();
+    $this->post(route('sanidade.pendencias.concluir'), ['ids' => [$geral->id]])->assertSessionHasNoErrors();
+    expect($geral->fresh()->status)->toBe('feita');
 });

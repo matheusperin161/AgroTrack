@@ -51,8 +51,8 @@ class Alertas
         $atrasadas = Pendencia::abertas()->where('data_prevista', '<', today())->count();
         if ($atrasadas > 0) {
             $ativas[] = self::registrar('pendencia_atrasada', 'pendencias_atrasadas', 'critico',
-                "{$atrasadas} pendência(s) sanitária(s) atrasada(s)",
-                'Veja a lista em "O que falta fazer".', '/sanidade/pendencias');
+                "{$atrasadas} tarefa(s) atrasada(s)",
+                'Veja a lista em "O que falta fazer".', '/manejo/o-que-falta');
         }
 
         // Reprodução: toques atrasados e partos chegando
