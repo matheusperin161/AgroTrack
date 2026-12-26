@@ -99,7 +99,7 @@ function EscolherFemeas({
                             }
                         }}
                         className="pl-9"
-                        placeholder="Brinco da fazenda, CIDASC ou nome"
+                        placeholder="Número do brinco, CIDASC ou nome"
                         aria-label="Buscar fêmea"
                     />
                 </div>

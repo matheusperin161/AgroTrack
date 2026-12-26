@@ -32,7 +32,7 @@ class ReproducaoController extends Controller
 
         $q = $sit === 'novilhas' || $sit === 'todas' ? $base() : Reproducao::femeasReproducao();
         $femeas = Reproducao::filtrar($q, $sit)->with('raca:id,nome', 'lote:id,nome')
-            ->when($busca, fn ($w) => $w->where(fn ($v) => $v->where('brinco', 'ilike', "%{$busca}%")->orWhere('brinco_cidasc', 'ilike', "%{$busca}%")->orWhere('nome', 'ilike', "%{$busca}%")))
+            ->when($busca, fn ($w) => $w->where(fn ($v) => $v->where('brinco', 'ilike', "%{$busca}%")->orWhere('brinco_cidasc', 'ilike', "%{$busca}%")->orWhere('tatuagem', 'ilike', "%{$busca}%")->orWhere('nome', 'ilike', "%{$busca}%")))
             ->orderByRaw($sit === 'prenhes' ? 'previsao_parto asc nulls last' : ($sit === 'inseminadas' ? 'ultima_cobertura asc' : 'brinco asc'))
             ->simplePaginate(30)->withQueryString()
             ->through(fn (Animal $a) => self::femea($a));

@@ -7,14 +7,14 @@ use Smalot\PdfParser\Parser;
 /**
  * Lê o PDF "Inventário de Animais" emitido pelo SIGEN+ (CIDASC).
  * Cada linha da estratificação traz: Nº Brinco (oficial, 15 dígitos),
- * Nº Manejo (brinco da fazenda), sexo, idade e data de nascimento.
+ * Nº Manejo (número do brinco no sistema), sexo, idade e data de nascimento.
  *
  * Só são usados dados dos animais e da unidade (nome, código oficial,
  * município). CPF, telefones e nomes de produtores são ignorados.
  */
 class InventarioSigen
 {
-    public const CABECALHOS = ['Brinco da fazenda', 'Brinco CIDASC', 'Sexo', 'Data de nascimento'];
+    public const CABECALHOS = ['Número do brinco', 'Brinco CIDASC', 'Sexo', 'Data de nascimento'];
 
     /** @return array{unidade: array{nome: ?string, codigo: ?string, municipio: ?string, uf: ?string}, animais: array<int, array{0: string, 1: string, 2: string, 3: string}>} */
     public static function ler(string $caminho): array

@@ -67,3 +67,40 @@ it('isola os dados entre fazendas', function () {
     $this->post(route('estoque.saida', $produtoAlheio->id), ['quantidade' => 1, 'motivo' => 'ajuste'])->assertNotFound();
     $this->get(route('pesagens.animal', ['brinco' => 'B1']))->assertNotFound();
 });
+
+it('aceita como pai só touro ou inseminação', function () {
+    fazenda();
+    $touro = Animal::factory()->macho()->create(['brinco' => '900', 'reprodutor' => true, 'castrado' => false]);
+    $boi = Animal::factory()->macho()->create(['brinco' => '901', 'reprodutor' => false]);
+    $base = ['sexo' => 'F', 'origem' => 'nascido'];
+
+    $this->get(route('animais.create'))->assertInertia(fn ($p) => $p->has('opcoes.touros', 1)->where('opcoes.touros.0.brinco', '900'));
+    $this->post(route('animais.store'), $base + ['brinco' => '1', 'pai_id' => $boi->id])->assertSessionHasErrors('pai_id');
+    $this->post(route('animais.store'), $base + ['brinco' => '2', 'pai_id' => $touro->id, 'pai_inseminacao' => false])->assertSessionHasNoErrors();
+    $this->post(route('animais.store'), $base + ['brinco' => '3', 'pai_inseminacao' => true, 'pai_semen' => 'REM Torixoréu'])->assertSessionHasNoErrors();
+
+    $ia = Animal::where('brinco', '3')->first();
+    expect($ia->pai_inseminacao)->toBeTrue()->and($ia->pai_semen)->toBe('REM Torixoréu')->and($ia->pai_id)->toBeNull();
+    $this->get(route('animais.show', $ia))->assertInertia(fn ($p) => $p->where('genealogia.pai_inseminacao', true));
+
+    // pai antigo que não está marcado como touro continua valendo ao editar
+    $filho = Animal::factory()->create(['brinco' => '4', 'pai_id' => $boi->id]);
+    $this->put(route('animais.update', $filho), $base + ['brinco' => '4', 'pai_id' => $boi->id])->assertSessionHasNoErrors();
+});
+
+it('guarda a tatuagem, acha por ela e não apaga SISBOV ao editar', function () {
+    fazenda();
+    $a = Animal::factory()->create(['brinco' => '70', 'sisbov' => '105', 'rfid' => '982']);
+    $this->put(route('animais.update', $a), ['brinco' => '70', 'sexo' => 'F', 'origem' => 'nascido', 'tatuagem' => 'T15'])->assertSessionHasNoErrors();
+    expect($a->fresh()->only(['tatuagem', 'sisbov', 'rfid']))->toBe(['tatuagem' => 'T15', 'sisbov' => '105', 'rfid' => '982']);
+    $this->getJson(route('pesagens.animal', ['brinco' => 'T15']))->assertOk()->assertJsonPath('brinco', '70');
+
+    // tatuagem repetida não escolhe um animal sozinha; número do brinco tem prioridade
+    Animal::factory()->create(['brinco' => '71', 'tatuagem' => 'T15']);
+    $this->getJson(route('pesagens.animal', ['brinco' => 'T15']))->assertNotFound();
+    Animal::factory()->create(['brinco' => '72', 'tatuagem' => '70']);
+    $this->getJson(route('pesagens.animal', ['brinco' => '70']))->assertJsonPath('brinco', '70');
+
+    $map = ImportacaoAnimais::sugerirMapeamento(['Tatuagem', 'Brinco da fazenda', 'Sexo']);
+    expect($map['brinco'])->toBe(1)->and($map['tatuagem'])->toBe(0);
+});

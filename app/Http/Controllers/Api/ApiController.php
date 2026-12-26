@@ -25,7 +25,7 @@ class ApiController extends Controller
     {
         $q = Animal::query()->with('raca:id,nome')->where('status', $request->query('status', 'ativo'));
         if ($b = trim((string) $request->query('busca'))) {
-            $q->where(fn ($w) => $w->where('brinco', 'ilike', "%{$b}%")->orWhere('brinco_cidasc', 'ilike', "%{$b}%")->orWhere('nome', 'ilike', "%{$b}%"));
+            $q->where(fn ($w) => $w->where('brinco', 'ilike', "%{$b}%")->orWhere('brinco_cidasc', 'ilike', "%{$b}%")->orWhere('tatuagem', 'ilike', "%{$b}%")->orWhere('nome', 'ilike', "%{$b}%"));
         }
         $p = $q->orderBy('brinco')->simplePaginate(min(100, max(1, (int) $request->query('por_pagina', 50))));
 
@@ -34,7 +34,7 @@ class ApiController extends Controller
 
     public function animal(string $brinco)
     {
-        $a = Animal::with('raca:id,nome')->where(fn ($q) => $q->where('brinco', $brinco)->orWhere('brinco_cidasc', $brinco)->orWhere('rfid', $brinco)->orWhere('sisbov', $brinco))->first();
+        $a = Animal::porIdentificacao($brinco)?->load('raca:id,nome');
 
         return $a ? self::dados($a) : response()->json(['message' => "Brinco {$brinco} não encontrado."], 404);
     }
@@ -44,7 +44,7 @@ class ApiController extends Controller
         $request->headers->set('Accept', 'application/json');
         if ($request->filled('brinco') && ! $request->filled('animal_id')) {
             $b = (string) $request->input('brinco');
-            $request->merge(['animal_id' => Animal::where(fn ($q) => $q->where('brinco', $b)->orWhere('brinco_cidasc', $b)->orWhere('rfid', $b))->value('id')]);
+            $request->merge(['animal_id' => Animal::porIdentificacao($b)?->id]);
         }
 
         return $pesagens->store($request->merge(['fonte' => $request->input('fonte', 'balanca')]));
@@ -53,7 +53,7 @@ class ApiController extends Controller
     private static function dados(Animal $a): array
     {
         return [
-            'id' => $a->id, 'brinco' => $a->brinco, 'brinco_cidasc' => $a->brinco_cidasc, 'nome' => $a->nome, 'sexo' => $a->sexo,
+            'id' => $a->id, 'brinco' => $a->brinco, 'brinco_cidasc' => $a->brinco_cidasc, 'tatuagem' => $a->tatuagem, 'nome' => $a->nome, 'sexo' => $a->sexo,
             'raca' => $a->raca?->nome, 'categoria' => $a->categoria_rotulo, 'status' => $a->status,
             'data_nascimento' => $a->data_nascimento?->toDateString(), 'peso_atual' => $a->peso_atual,
         ];

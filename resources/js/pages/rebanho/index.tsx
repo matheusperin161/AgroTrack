@@ -250,6 +250,7 @@ export default function RebanhoIndex({ animais, filtros, opcoes, totalGeral, tot
                                                     </span>
                                                 )}
                                                 {a.brinco_cidasc && <span className="text-muted-foreground">CIDASC {a.brinco_cidasc}</span>}
+                                                {a.tatuagem && <span className="text-muted-foreground">Tatuagem {a.tatuagem}</span>}
                                             </div>
                                         </div>
                                         <ChevronRight className="text-muted-foreground size-5 shrink-0" />

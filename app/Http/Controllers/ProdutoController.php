@@ -224,7 +224,7 @@ class ProdutoController extends Controller
 
     private function validar(Request $request, ?Produto $produto = null): array
     {
-        return $request->validate([
+        $dados = $request->validate([
             'nome' => ['required', 'string', 'max:120'],
             'categoria' => ['required', Rule::in(array_keys(Produto::CATEGORIAS))],
             'unidade' => ['required', Rule::in(array_keys(Produto::UNIDADES))],
@@ -236,9 +236,12 @@ class ProdutoController extends Controller
             'via_padrao' => ['nullable', Rule::in(array_keys(Produto::VIAS))],
             'estoque_minimo' => ['nullable', 'numeric', 'min:0'],
             'ativo' => ['boolean'],
-        ], [], ['carencia_dias' => 'carência', 'estoque_minimo' => 'estoque mínimo', 'fornecedor_id' => 'fornecedor']) + [
-            'carencia_dias' => (int) $request->input('carencia_dias', 0),
-            'estoque_minimo' => (float) $request->input('estoque_minimo', 0),
-        ];
+        ], [], ['carencia_dias' => 'carência', 'estoque_minimo' => 'estoque mínimo', 'fornecedor_id' => 'fornecedor']);
+
+        // Em branco chega como null; no banco é zero.
+        $dados['carencia_dias'] = (int) ($dados['carencia_dias'] ?? 0);
+        $dados['estoque_minimo'] = (float) ($dados['estoque_minimo'] ?? 0);
+
+        return $dados;
     }
 }

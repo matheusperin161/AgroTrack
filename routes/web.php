@@ -62,6 +62,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('manejo/registrar', [SanidadeController::class, 'create'])->name('sanidade.create');
     Route::post('manejo/registrar', [SanidadeController::class, 'store'])->name('sanidade.store');
     Route::get('manejo/o-que-falta', [PendenciaController::class, 'index'])->name('sanidade.pendencias');
+    Route::post('manejo/o-que-falta', [PendenciaController::class, 'store'])->name('sanidade.pendencias.store');
     Route::post('manejo/o-que-falta/concluir', [PendenciaController::class, 'concluir'])->name('sanidade.pendencias.concluir');
     Route::post('manejo/o-que-falta/reabrir', [PendenciaController::class, 'reabrir'])->name('sanidade.pendencias.reabrir');
     Route::post('manejo/o-que-falta/{pendencia}/cancelar', [PendenciaController::class, 'cancelar'])->name('sanidade.pendencias.cancelar');

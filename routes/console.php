@@ -3,12 +3,14 @@
 use App\Models\Animal;
 use App\Models\Produto;
 use App\Models\Propriedade;
+use App\Models\TokenAcesso;
 use App\Models\User;
 use App\Services\Alertas;
 use App\Services\Sanidade;
 use App\Support\PropriedadeAtual;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schedule;
 
 /** Gera pendências dos protocolos e atualiza alertas de todas as fazendas. */
@@ -46,3 +48,22 @@ Artisan::command('agrotrack:limpar-exemplo {--force}', function () {
     $demo->delete();
     $this->info('Dados de exemplo apagados.');
 })->purpose('Apaga a fazenda e o usuário de exemplo');
+
+/** Para quem esqueceu a senha no computador da fazenda, onde não há e-mail de recuperação. */
+Artisan::command('agrotrack:nova-senha {email?}', function (?string $email = null) {
+    $emails = User::orderBy('id')->pluck('email');
+    $email ??= $emails->count() === 1 ? $emails->first() : null;
+    $user = $email ? User::where('email', mb_strtolower($email))->first() : null;
+    if (! $user) {
+        $this->error($emails->isEmpty() ? 'Ainda não há conta criada.' : 'Conta não encontrada. Contas neste computador: '.$emails->join(', '));
+
+        return 1;
+    }
+    $senha = 'campo'.random_int(100000, 999999);
+    $user->forceFill(['password' => Hash::make($senha), 'remember_token' => null])->save();
+    TokenAcesso::where('user_id', $user->id)->where('tipo', 'sessao')->whereNull('revogado_em')->update(['revogado_em' => now()]);
+    $this->line("E-mail: {$user->email}");
+    $this->line("Nova senha: {$senha}");
+
+    return 0;
+})->purpose('Cria uma senha nova para quem esqueceu a sua');

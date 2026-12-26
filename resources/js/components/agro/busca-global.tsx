@@ -9,6 +9,7 @@ type Resultado = {
     id: number;
     brinco: string;
     brinco_cidasc: string | null;
+    tatuagem: string | null;
     nome: string | null;
     sexo: string;
     categoria: string | null;
@@ -134,6 +135,7 @@ export function BuscaGlobal({ className }: { className?: string }) {
                                                 r.categoria,
                                                 r.raca,
                                                 r.brinco_cidasc ? `CIDASC ${r.brinco_cidasc}` : null,
+                                                r.tatuagem ? `Tatuagem ${r.tatuagem}` : null,
                                             ]
                                                 .filter(Boolean)
                                                 .join(' · ')}

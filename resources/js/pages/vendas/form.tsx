@@ -201,7 +201,7 @@ export default function NovaVenda({ animais, preSelecionados, lotes, compradores
                                             value={filtro}
                                             onChange={(e) => setFiltro(e.target.value)}
                                             inputMode="numeric"
-                                            placeholder="Brinco da fazenda ou CIDASC"
+                                            placeholder="Número do brinco ou CIDASC"
                                             className="flex-1 bg-transparent outline-none"
                                             aria-label="Filtrar animais"
                                         />
