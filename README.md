@@ -34,7 +34,16 @@ A fazenda de exemplo (Fazenda Boa Vista, Lages/SC) tem 52 animais, pesagens a ca
 
 ---
 
-## Instalação local no Windows
+## Instalar no computador da fazenda (Windows 10/11)
+
+O workflow **instalador Windows** (aba Actions) monta o `Instalar-AgroTrack.exe`, que já leva PHP e PostgreSQL. Baixe em *Artifacts*, dê dois cliques e abra pelo ícone da área de trabalho.
+
+- Dados em `C:\AgroTrack\dados`. Atualizar é instalar a versão nova por cima; desinstalar não apaga os dados.
+- Cópia de segurança em cada dia de uso, em `Documentos\AgroTrack - Copias de seguranca` (guarda as 30 últimas).
+- Menu Iniciar: **Restaurar cópia de segurança** e **Esqueci a senha**.
+- Fontes em `instalador/windows`; `testar.ps1` instala e usa o sistema como um usuário comum.
+
+## Instalação local no Windows (para programar)
 
 > **Importante sobre o XAMPP:** o último XAMPP vem com **PHP 8.2**, e o Laravel 13 exige **PHP 8.3 ou mais novo**. Além disso, o XAMPP traz MySQL, não PostgreSQL. Use uma das opções abaixo.
 
