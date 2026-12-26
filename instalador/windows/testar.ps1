@@ -16,13 +16,25 @@ Copy-Item saida\Instalar-AgroTrack.exe C:\Users\Public\
 # Esconde o PHP e o PostgreSQL da máquina de testes: só vale o que veio no instalador
 $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'php|PostgreSQL' }) -join ';'
 
+$temp = 'C:\Users\Public\temp-jose'
+New-Item -ItemType Directory $temp | Out-Null
+icacls $temp /grant '*S-1-5-32-545:(OI)(CI)M' | Out-Null
+$doJose = @{
+    TEMP = $temp; TMP = $temp; USERPROFILE = 'C:\Users\José'; USERNAME = 'José'
+    APPDATA = 'C:\Users\José\AppData\Roaming'; LOCALAPPDATA = 'C:\Users\José\AppData\Local'
+}
+
 function Rodar([string]$programa, [string[]]$argumentos, [int]$limite = 300) {
-    $p = Start-Process $programa $argumentos -Credential $cred -LoadUserProfile -WorkingDirectory C:\Users\Public -PassThru
+    # O processo herda as variáveis de quem chama: troca pelas pastas do José, que não enxerga as do administrador
+    $antes = @{}
+    foreach ($v in $doJose.Keys) { $antes[$v] = [Environment]::GetEnvironmentVariable($v); Set-Item "env:$v" $doJose[$v] }
+    try { $p = Start-Process $programa $argumentos -Credential $cred -LoadUserProfile -WorkingDirectory C:\Users\Public -PassThru }
+    finally { foreach ($v in $antes.Keys) { Set-Item "env:$v" $antes[$v] } }
     $null = $p.Handle
     if (-not $p.WaitForExit($limite * 1000)) { throw "$programa $argumentos passou de $limite s" }
     if ($p.ExitCode -ne 0) { throw "$programa $argumentos saiu com $($p.ExitCode)" }
 }
-function Instalar { Rodar 'C:\Users\Public\Instalar-AgroTrack.exe' '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' }
+function Instalar { Rodar 'C:\Users\Public\Instalar-AgroTrack.exe' '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$temp\instalar.log" }
 function Confirmar([bool]$ok, [string]$o) { if (-not $ok) { throw "FALHOU: $o" }; Write-Host "ok: $o" }
 
 try {
@@ -71,6 +83,6 @@ try {
     node testar.mjs existe
 }
 catch {
-    Get-ChildItem "$raiz\dados\logs\*", "$raiz\dados\armazenamento\logs\*" -ErrorAction Ignore | ForEach-Object { Write-Host "--- $_"; Get-Content $_ -Tail 60 }
+    Get-ChildItem "$temp\*.log", "$raiz\dados\logs\*", "$raiz\dados\armazenamento\logs\*" -ErrorAction Ignore | ForEach-Object { Write-Host "--- $_"; Get-Content $_ -Tail 60 }
     throw
 }
