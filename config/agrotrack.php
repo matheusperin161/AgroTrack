@@ -3,6 +3,9 @@
 return [
     'demo' => env('AGROTRACK_DEMO', false),
 
+    // Instalado no computador da fazenda (instalador/windows): sem e-mail, a senha se recupera pelo menu Iniciar.
+    'local' => env('AGROTRACK_LOCAL', false),
+
     // Reprodução: prazos usados nas previsões (dias, salvo indicação).
     'reproducao' => [
         'dias_diagnostico' => (int) env('AGROTRACK_DIAS_TOQUE', 30),          // toque/ultrassom após a IA

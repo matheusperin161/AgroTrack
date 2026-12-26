@@ -1,0 +1,88 @@
+name: instalador Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - 'instalador/**'
+      - 'composer.lock'
+      - 'package-lock.json'
+      - 'database/migrations/**'
+      - '.github/workflows/instalador-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  sistema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          tools: composer:v2
+          extensions: pdo_pgsql, pgsql, gd, zip, intl
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm run build
+      - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Separar só o que o sistema usa
+        run: |
+          mkdir sistema
+          cp -r app artisan bootstrap composer.json composer.lock config database lang public resources routes vendor sistema/
+          rm -rf sistema/resources/js sistema/public/hot sistema/public/storage
+          tar -cf sistema.tar sistema
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sistema
+          path: sistema.tar
+          retention-days: 1
+
+  windows:
+    needs: sistema
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: sistema
+
+      - name: Montar o instalador
+        shell: pwsh
+        run: |
+          tar -xf sistema.tar
+          ./instalador/windows/montar.ps1 -Sistema "$PWD\sistema" -Versao "$(Get-Date -Format 'yyyy.MM.dd').${{ github.run_number }}"
+
+      - name: Instalar e usar como um usuário comum
+        shell: pwsh
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm install --prefix instalador/windows --no-save --no-package-lock playwright
+          ./instalador/windows/testar.ps1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas
+          path: instalador/windows/telas/*.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Instalar-AgroTrack
+          path: instalador/windows/saida/Instalar-AgroTrack.exe
+          compression-level: 0

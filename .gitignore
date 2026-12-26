@@ -23,3 +23,8 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+/instalador/windows/baixados
+/instalador/windows/pacote
+/instalador/windows/saida
+/instalador/windows/telas
+/instalador/windows/node_modules
