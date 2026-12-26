@@ -68,6 +68,7 @@ export interface AnimalLista {
     id: number;
     brinco: string;
     brinco_cidasc: string | null;
+    tatuagem: string | null;
     nome: string | null;
     sexo: 'M' | 'F';
     categoria: string | null;

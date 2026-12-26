@@ -52,7 +52,7 @@ class DashboardController extends Controller
             ],
             'porCategoria' => $porCategoria->map(fn ($v, $k) => ['categoria' => $k, 'qtd' => $v])->values(),
             'evolucao' => $evolucao,
-            'pendencias' => Pendencia::abertas()->whereHas('animal', fn ($q) => $q->where('status', 'ativo'))
+            'pendencias' => Pendencia::abertas()->doRebanhoAtivo()
                 ->where('data_prevista', '<=', today()->addDays(7))
                 ->select('titulo', DB::raw('min(data_prevista) as data'), DB::raw('count(*) as qtd'))
                 ->groupBy('titulo')->orderBy('data')->take(6)->get()

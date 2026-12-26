@@ -1,4 +1,5 @@
 import { Bovino3D } from '@/components/agro/bovino3d';
+import { AnimalEscolhido, BuscaAnimal, type AnimalBusca } from '@/components/agro/busca-animal';
 import { Cabecalho } from '@/components/agro/cabecalho';
 import { AreaTexto, Campo, Escolha, Interruptor, Selecao } from '@/components/agro/campo';
 import { Etapas } from '@/components/agro/wizard';
@@ -23,15 +24,29 @@ type Props = {
         origens: Record<string, string>;
         status: Record<string, string>;
         contatos: (Opcao & { tipo: string })[];
-        femeas: { id: number; brinco: string; nome: string | null }[];
-        machos: { id: number; brinco: string; nome: string | null }[];
+        femeas: AnimalBusca[];
+        touros: AnimalBusca[];
+        semens: string[];
     };
     padrao: { lote_id?: number | null; mae_id?: number | null };
 };
 
 const CAMPOS_ETAPA: string[][] = [
-    ['brinco', 'brinco_cidasc', 'sexo', 'nome', 'raca_id', 'raca_mae_id', 'raca_pai_id', 'data_nascimento', 'idade_meses', 'pelagem', 'cor_hex'],
-    ['origem', 'origem_contato_id', 'data_entrada', 'valor_compra', 'gta_entrada', 'mae_id', 'pai_id', 'sisbov', 'rfid'],
+    [
+        'brinco',
+        'brinco_cidasc',
+        'tatuagem',
+        'sexo',
+        'nome',
+        'raca_id',
+        'raca_mae_id',
+        'raca_pai_id',
+        'data_nascimento',
+        'idade_meses',
+        'pelagem',
+        'cor_hex',
+    ],
+    ['origem', 'origem_contato_id', 'data_entrada', 'valor_compra', 'gta_entrada', 'mae_id', 'pai_id', 'pai_semen'],
     ['lote_id', 'pasto_id', 'peso_entrada_kg', 'status', 'observacoes', 'fotos'],
 ];
 
@@ -45,6 +60,7 @@ export default function AnimalForm({ animal, opcoes, padrao }: Props) {
     const { data, setData, post, processing, errors, transform } = useForm({
         brinco: v('brinco'),
         brinco_cidasc: v('brinco_cidasc'),
+        tatuagem: v('tatuagem'),
         sexo: v('sexo', ''),
         nome: v('nome'),
         raca_id: v('raca_id'),
@@ -64,8 +80,8 @@ export default function AnimalForm({ animal, opcoes, padrao }: Props) {
         gta_entrada: v('gta_entrada'),
         mae_id: v('mae_id', padrao.mae_id ?? ''),
         pai_id: v('pai_id'),
-        sisbov: v('sisbov'),
-        rfid: v('rfid'),
+        pai_inseminacao: v('pai_inseminacao', false),
+        pai_semen: v('pai_semen'),
         lote_id: v('lote_id', padrao.lote_id ?? ''),
         pasto_id: v('pasto_id'),
         peso_entrada_kg: v('peso_entrada_kg'),
@@ -74,6 +90,20 @@ export default function AnimalForm({ animal, opcoes, padrao }: Props) {
         fotos: [] as File[],
         continuar: false,
     });
+
+    const [tipoPai, setTipoPai] = useState<'touro' | 'inseminacao' | null>(animal?.pai_inseminacao ? 'inseminacao' : animal?.pai_id ? 'touro' : null);
+    const mudarTipoPai = (t: 'touro' | 'inseminacao') => {
+        const novo = t === tipoPai ? null : t; // tocar de novo desmarca (pai não informado)
+        setTipoPai(novo);
+        setData((d) => ({
+            ...d,
+            pai_inseminacao: (novo === 'inseminacao') as never,
+            pai_id: (novo === 'touro' ? d.pai_id : '') as never,
+            pai_semen: (novo === 'inseminacao' ? d.pai_semen : '') as never,
+        }));
+    };
+    const mae = opcoes.femeas.find((x) => String(x.id) === String(data.mae_id));
+    const pai = opcoes.touros.find((x) => String(x.id) === String(data.pai_id));
 
     const racaSel = useMemo(() => opcoes.racas.find((r) => String(r.id) === String(data.raca_id)), [data.raca_id, opcoes.racas]);
     const etapaComErro = CAMPOS_ETAPA.findIndex((cs) =>
@@ -145,7 +175,7 @@ export default function AnimalForm({ animal, opcoes, padrao }: Props) {
                                 <>
                                     <div className="grid gap-5 sm:grid-cols-2">
                                         <Campo
-                                            rotulo="Brinco da fazenda"
+                                            rotulo="Número do brinco"
                                             id="brinco"
                                             obrigatorio
                                             erro={errors.brinco}
@@ -172,6 +202,19 @@ export default function AnimalForm({ animal, opcoes, padrao }: Props) {
                                                 inputMode="numeric"
                                                 value={data.brinco_cidasc}
                                                 onChange={(e) => setData('brinco_cidasc', e.target.value as never)}
+                                                className="text-xl font-bold"
+                                            />
+                                        </Campo>
+                                        <Campo
+                                            rotulo="Brinco da fazenda (tatuagem)"
+                                            id="tatuagem"
+                                            erro={errors.tatuagem}
+                                            dica="Opcional. A tatuagem do animal"
+                                        >
+                                            <Input
+                                                id="tatuagem"
+                                                value={data.tatuagem}
+                                                onChange={(e) => setData('tatuagem', e.target.value as never)}
                                                 className="text-xl font-bold"
                                             />
                                         </Campo>
@@ -374,39 +417,69 @@ export default function AnimalForm({ animal, opcoes, padrao }: Props) {
                                             </Campo>
                                         </div>
                                     )}
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        <Campo rotulo="Mãe" erro={errors.mae_id} dica="Se for da fazenda">
-                                            <Selecao value={data.mae_id} onChange={(e) => setData('mae_id', e.target.value as never)}>
-                                                <option value="">Não informada</option>
-                                                {opcoes.femeas.map((f) => (
-                                                    <option key={f.id} value={f.id}>
-                                                        {f.brinco}
-                                                        {f.nome ? ` · ${f.nome}` : ''}
-                                                    </option>
+                                    <div className="space-y-5">
+                                        <Campo
+                                            rotulo="Mãe"
+                                            id="mae"
+                                            erro={errors.mae_id}
+                                            dica={mae ? undefined : 'Se for da fazenda, pesquise pelo brinco'}
+                                        >
+                                            {mae ? (
+                                                <AnimalEscolhido animal={mae} onRemover={() => setData('mae_id', '' as never)} />
+                                            ) : (
+                                                <BuscaAnimal
+                                                    id="mae"
+                                                    animais={opcoes.femeas}
+                                                    onEscolher={(x) => setData('mae_id', x.id as never)}
+                                                    vazio="Nenhuma fêmea encontrada"
+                                                />
+                                            )}
+                                        </Campo>
+                                        <div className="space-y-3">
+                                            <Campo rotulo="Pai" erro={errors.pai_id}>
+                                                <Escolha
+                                                    valor={tipoPai}
+                                                    onChange={mudarTipoPai}
+                                                    opcoes={[
+                                                        { valor: 'touro', rotulo: 'Touro' },
+                                                        { valor: 'inseminacao', rotulo: 'Inseminação' },
+                                                    ]}
+                                                />
+                                            </Campo>
+                                            {tipoPai === 'touro' &&
+                                                (pai ? (
+                                                    <AnimalEscolhido animal={pai} onRemover={() => setData('pai_id', '' as never)} />
+                                                ) : opcoes.touros.length ? (
+                                                    <BuscaAnimal
+                                                        animais={opcoes.touros}
+                                                        mostrarTodos
+                                                        onEscolher={(x) => setData('pai_id', x.id as never)}
+                                                        vazio="Nenhum touro encontrado"
+                                                        rotuloAria="Pesquisar touro pelo brinco"
+                                                    />
+                                                ) : (
+                                                    <p className="bg-capim-50 dark:bg-secondary rounded-xl p-3 text-sm">
+                                                        Nenhum touro cadastrado. Edite o macho e marque <b>Reprodutor (touro)</b> para ele aparecer
+                                                        aqui.
+                                                    </p>
                                                 ))}
-                                            </Selecao>
-                                        </Campo>
-                                        <Campo rotulo="Pai" erro={errors.pai_id}>
-                                            <Selecao value={data.pai_id} onChange={(e) => setData('pai_id', e.target.value as never)}>
-                                                <option value="">Não informado</option>
-                                                {opcoes.machos.map((f) => (
-                                                    <option key={f.id} value={f.id}>
-                                                        {f.brinco}
-                                                        {f.nome ? ` · ${f.nome}` : ''}
-                                                    </option>
-                                                ))}
-                                            </Selecao>
-                                        </Campo>
-                                        <Campo rotulo="SISBOV / brinco oficial" erro={errors.sisbov}>
-                                            <Input
-                                                inputMode="numeric"
-                                                value={data.sisbov}
-                                                onChange={(e) => setData('sisbov', e.target.value as never)}
-                                            />
-                                        </Campo>
-                                        <Campo rotulo="Brinco eletrônico (RFID)" erro={errors.rfid} dica="Opcional">
-                                            <Input value={data.rfid} onChange={(e) => setData('rfid', e.target.value as never)} />
-                                        </Campo>
+                                            {tipoPai === 'inseminacao' && (
+                                                <Campo rotulo="Touro do sêmen" id="pai_semen" erro={errors.pai_semen} dica="Opcional">
+                                                    <Input
+                                                        id="pai_semen"
+                                                        list="semens"
+                                                        autoComplete="off"
+                                                        value={data.pai_semen}
+                                                        onChange={(e) => setData('pai_semen', e.target.value as never)}
+                                                    />
+                                                    <datalist id="semens">
+                                                        {opcoes.semens.map((x) => (
+                                                            <option key={x} value={x} />
+                                                        ))}
+                                                    </datalist>
+                                                </Campo>
+                                            )}
+                                        </div>
                                     </div>
                                 </>
                             )}
@@ -543,7 +616,7 @@ export default function AnimalForm({ animal, opcoes, padrao }: Props) {
                         </motion.div>
                     </AnimatePresence>
 
-                    <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+                    <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-between">
                         {etapa > 0 ? (
                             <Button type="button" variant="outline" onClick={() => setEtapa(etapa - 1)}>
                                 <ArrowLeft /> Voltar

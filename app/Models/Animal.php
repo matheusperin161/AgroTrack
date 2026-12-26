@@ -43,6 +43,7 @@ class Animal extends Model
         'nascimento_estimado' => 'boolean',
         'castrado' => 'boolean',
         'reprodutor' => 'boolean',
+        'pai_inseminacao' => 'boolean',
         'valor_compra' => 'float',
         'peso_entrada_kg' => 'float',
     ];
@@ -142,6 +143,32 @@ class Animal extends Model
     public function scopeAtivos(Builder $q): Builder
     {
         return $q->where('animais.status', 'ativo');
+    }
+
+    /** Machos que podem ser pai: marcados como reprodutor e não castrados. */
+    public function scopeTouros(Builder $q): Builder
+    {
+        return $q->where('sexo', 'M')->where('reprodutor', true)->where('castrado', false);
+    }
+
+    /**
+     * Acha o animal por qualquer identificação. O número do brinco tem prioridade;
+     * a tatuagem só vale se for de um animal só (ela pode se repetir).
+     */
+    public static function porIdentificacao(string $codigo): ?self
+    {
+        $codigo = trim($codigo);
+        if ($codigo === '') {
+            return null;
+        }
+        $animal = static::where(fn ($q) => $q->where('brinco', $codigo)->orWhere('brinco_cidasc', $codigo)->orWhere('sisbov', $codigo)->orWhere('rfid', $codigo))
+            ->orderByRaw('brinco = ? desc', [$codigo])->first();
+        if ($animal) {
+            return $animal;
+        }
+        $tatuados = static::where('tatuagem', $codigo)->take(2)->get();
+
+        return $tatuados->count() === 1 ? $tatuados->first() : null;
     }
 
     /** Animais com alguma carência de medicamento/vacina ainda em vigor. */

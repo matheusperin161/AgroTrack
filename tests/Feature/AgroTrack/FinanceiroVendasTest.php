@@ -106,3 +106,23 @@ it('importa o inventário do SIGEN+ (texto do PDF)', function () {
     expect((new ImportacaoAnimais)->importar($val))->toBe(2);
     expect(Animal::where('brinco', '092421')->value('brinco_cidasc'))->toBe('105420210924218');
 });
+
+it('registra a venda com descontos e bonificação em branco', function () {
+    $a = Animal::factory()->create();
+    $this->post(route('vendas.store'), [
+        'data' => today()->toDateString(), 'tipo_venda' => 'peso_vivo', 'preco_kg' => 13, 'funrural_percentual' => 1.5,
+        'desconto_frete' => 2000, 'desconto_comissao' => '', 'outros_descontos' => '', 'bonificacoes' => '',
+        'itens' => [['animal_id' => $a->id, 'peso_kg' => 1925]],
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $v = Venda::first();
+    expect((float) $v->valor_liquido)->toBe(22649.62)->and((float) $v->desconto_comissao)->toBe(0.0)
+        ->and((float) $v->outros_descontos)->toBe(0.0)->and((float) $v->bonificacoes)->toBe(0.0)
+        ->and($a->fresh()->status)->toBe('vendido');
+});
+
+it('cadastra produto com carência e estoque mínimo em branco', function () {
+    $this->post(route('estoque.store'), ['nome' => 'Sal mineral', 'categoria' => 'sal_mineral', 'unidade' => 'kg', 'carencia_dias' => '', 'estoque_minimo' => ''])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    expect(Produto::where('nome', 'Sal mineral')->value('carencia_dias'))->toBe(0);
+});

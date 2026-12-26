@@ -107,6 +107,11 @@ class Vendas
             $calc = self::calcular($d['tipo_venda'], $d['itens'], $d);
             $prazo = (int) ($d['prazo_dias'] ?? 0);
 
+            // Campo em branco no formulário chega como null; no banco, sem desconto é zero.
+            foreach (['desconto_frete', 'desconto_comissao', 'outros_descontos', 'bonificacoes'] as $campo) {
+                $d[$campo] = (float) ($d[$campo] ?? 0);
+            }
+
             $venda = Venda::create(collect($d)->only([
                 'data', 'comprador_id', 'tipo_venda', 'preco_arroba', 'preco_kg', 'preco_cabeca', 'desconto_frete', 'desconto_comissao',
                 'outros_descontos', 'bonificacoes', 'bonificacao_descricao', 'forma_pagamento', 'prazo_dias', 'gta', 'nota_fiscal', 'observacoes',

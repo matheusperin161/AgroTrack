@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Animal;
 use App\Models\AnimalFoto;
 use App\Models\Contato;
+use App\Models\EventoReprodutivo;
 use App\Models\Lote;
 use App\Models\Movimentacao;
 use App\Models\Pasto;
@@ -165,7 +166,7 @@ class AnimalController extends Controller
                 ]),
                 'pendencias' => $animal->pendencias->where('status', 'pendente')->values()->map(fn ($p) => [
                     'id' => $p->id, 'titulo' => $p->titulo, 'data_prevista' => $p->data_prevista->toDateString(),
-                    'atrasada' => $p->data_prevista->lt(today()),
+                    'atrasada' => $p->data_prevista->lt(today()), 'manual' => $p->protocolo_id === null,
                 ]),
                 'carencia_ate' => $carencia?->carencia_ate?->toDateString(),
             ],
@@ -178,6 +179,7 @@ class AnimalController extends Controller
                 'mae' => $no($animal->mae), 'pai' => $no($animal->pai),
                 'avo_materna' => $no($animal->mae?->mae), 'avo_materno' => $no($animal->mae?->pai),
                 'avo_paterna' => $no($animal->pai?->mae), 'avo_paterno' => $no($animal->pai?->pai),
+                'pai_inseminacao' => $animal->pai_inseminacao, 'pai_semen' => $animal->pai_semen,
                 'filhos' => $animal->filhos()->map(fn ($f) => $no($f) + [
                     'data_nascimento' => $f->data_nascimento?->toDateString(), 'status' => $f->status,
                 ]),
@@ -211,7 +213,7 @@ class AnimalController extends Controller
                 'data_entrada' => $animal->data_entrada?->toDateString(),
                 'fotos' => $animal->fotos,
             ]),
-            'opcoes' => $this->opcoes(true, $animal->id),
+            'opcoes' => $this->opcoes(true, $animal),
             'padrao' => [],
         ]);
     }
@@ -309,7 +311,7 @@ class AnimalController extends Controller
         }
         if ($busca = trim($f['busca'] ?? '')) {
             $q->where(fn ($w) => $w->where('brinco', 'ilike', "%{$busca}%")
-                ->orWhere('nome', 'ilike', "%{$busca}%")->orWhere('sisbov', 'ilike', "%{$busca}%")->orWhere('brinco_cidasc', 'ilike', "%{$busca}%"));
+                ->orWhere('nome', 'ilike', "%{$busca}%")->orWhere('sisbov', 'ilike', "%{$busca}%")->orWhere('brinco_cidasc', 'ilike', "%{$busca}%")->orWhere('tatuagem', 'ilike', "%{$busca}%"));
         }
         foreach (['sexo', 'raca_id', 'lote_id', 'pasto_id'] as $c) {
             if (! empty($f[$c])) {
@@ -336,6 +338,7 @@ class AnimalController extends Controller
             'id' => $a->id,
             'brinco' => $a->brinco,
             'brinco_cidasc' => $a->brinco_cidasc,
+            'tatuagem' => $a->tatuagem,
             'nome' => $a->nome,
             'sexo' => $a->sexo,
             'categoria' => $a->categoria,
@@ -355,7 +358,7 @@ class AnimalController extends Controller
         ];
     }
 
-    private function opcoes(bool $completo = false, ?int $exceto = null): array
+    private function opcoes(bool $completo = false, ?Animal $editando = null): array
     {
         $o = [
             'racas' => Raca::orderBy('nome')->get(['id', 'nome', 'slug', 'is_cruzamento', 'cor_pelagem']),
@@ -367,8 +370,14 @@ class AnimalController extends Controller
         if ($completo) {
             $o['origens'] = Animal::ORIGENS;
             $o['contatos'] = Contato::orderBy('nome')->get(['id', 'nome', 'tipo']);
-            $o['femeas'] = Animal::where('sexo', 'F')->when($exceto, fn ($q) => $q->whereKeyNot($exceto))->orderBy('brinco')->get(['id', 'brinco', 'nome']);
-            $o['machos'] = Animal::where('sexo', 'M')->when($exceto, fn ($q) => $q->whereKeyNot($exceto))->orderBy('brinco')->get(['id', 'brinco', 'nome']);
+            $o['femeas'] = Animal::where('sexo', 'F')->when($editando, fn ($q) => $q->whereKeyNot($editando->id))->orderByRaw('length(brinco), brinco')
+                ->get(['id', 'brinco', 'brinco_cidasc', 'tatuagem', 'nome']);
+            // Só touros; ao editar, o pai já gravado continua na lista mesmo que não esteja marcado como touro.
+            $o['touros'] = Animal::where(fn ($q) => $q->where(fn ($t) => $t->touros())->when($editando?->pai_id, fn ($w) => $w->orWhere('id', $editando->pai_id)))
+                ->when($editando, fn ($q) => $q->whereKeyNot($editando->id))->orderByRaw('length(brinco), brinco')
+                ->get(['id', 'brinco', 'brinco_cidasc', 'tatuagem', 'nome']);
+            $o['semens'] = EventoReprodutivo::whereNotNull('semen')->distinct()->pluck('semen')
+                ->merge(Animal::whereNotNull('pai_semen')->distinct()->pluck('pai_semen'))->unique()->sort()->values();
         }
 
         return $o;
@@ -384,8 +393,7 @@ class AnimalController extends Controller
                 Rule::unique('animais', 'brinco')->where('propriedade_id', $prop)->ignore($animal?->id)],
             'brinco_cidasc' => ['nullable', 'string', 'max:30',
                 Rule::unique('animais', 'brinco_cidasc')->where('propriedade_id', $prop)->ignore($animal?->id)],
-            'sisbov' => ['nullable', 'string', 'max:30'],
-            'rfid' => ['nullable', 'string', 'max:30'],
+            'tatuagem' => ['nullable', 'string', 'max:30'],
             'nome' => ['nullable', 'string', 'max:100'],
             'raca_id' => ['nullable', 'exists:racas,id'],
             'raca_mae_id' => ['nullable', 'exists:racas,id'],
@@ -404,6 +412,8 @@ class AnimalController extends Controller
             'gta_entrada' => ['nullable', 'string', 'max:30'],
             'mae_id' => ['nullable', $doProp('animais'), Rule::notIn([$animal?->id])],
             'pai_id' => ['nullable', $doProp('animais'), Rule::notIn([$animal?->id])],
+            'pai_inseminacao' => ['boolean'],
+            'pai_semen' => ['nullable', 'string', 'max:120'],
             'lote_id' => ['nullable', $doProp('lotes')],
             'pasto_id' => ['nullable', $doProp('pastos')],
             'peso_entrada_kg' => ['nullable', 'numeric', 'min:1', 'max:1500'],
@@ -420,7 +430,7 @@ class AnimalController extends Controller
         ], [
             'raca_id' => 'raça', 'raca_mae_id' => 'raça da mãe', 'raca_pai_id' => 'raça do pai',
             'data_nascimento' => 'data de nascimento', 'data_entrada' => 'data de entrada', 'mae_id' => 'mãe',
-            'pai_id' => 'pai', 'lote_id' => 'lote', 'pasto_id' => 'pasto', 'peso_entrada_kg' => 'peso de entrada',
+            'pai_id' => 'pai', 'pai_semen' => 'touro do sêmen', 'lote_id' => 'lote', 'pasto_id' => 'pasto', 'peso_entrada_kg' => 'peso de entrada',
             'origem_contato_id' => 'vendedor', 'valor_compra' => 'valor de compra', 'gta_entrada' => 'GTA',
         ]);
 
@@ -433,8 +443,14 @@ class AnimalController extends Controller
         if (! empty($dados['mae_id']) && Animal::whereKey($dados['mae_id'])->value('sexo') !== 'F') {
             throw ValidationException::withMessages(['mae_id' => 'A mãe precisa ser uma fêmea.']);
         }
-        if (! empty($dados['pai_id']) && Animal::whereKey($dados['pai_id'])->value('sexo') !== 'M') {
-            throw ValidationException::withMessages(['pai_id' => 'O pai precisa ser um macho.']);
+        if (! empty($dados['pai_inseminacao'])) {
+            $dados['pai_id'] = null;
+        } elseif (array_key_exists('pai_inseminacao', $dados)) {
+            $dados['pai_semen'] = null;
+        }
+        // O pai já gravado pode continuar; um pai novo precisa ser touro.
+        if (! empty($dados['pai_id']) && (int) $dados['pai_id'] !== $animal?->pai_id && ! Animal::touros()->whereKey($dados['pai_id'])->exists()) {
+            throw ValidationException::withMessages(['pai_id' => 'O pai precisa ser um touro. Marque "Reprodutor (touro)" no cadastro do macho.']);
         }
         unset($dados['idade_meses'], $dados['fotos']);
 

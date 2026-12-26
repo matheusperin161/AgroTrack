@@ -74,7 +74,7 @@ type Props = {
             custo: number;
         }[];
         procedimentos: { id: number; data: string; tipo: string; diagnostico: string | null; resultado: string | null; responsavel: string | null }[];
-        pendencias: { id: number; titulo: string; data_prevista: string; atrasada: boolean }[];
+        pendencias: { id: number; titulo: string; data_prevista: string; atrasada: boolean; manual: boolean }[];
         carencia_ate: string | null;
     };
     movimentacoes: {
@@ -89,6 +89,8 @@ type Props = {
         para: string | null;
     }[];
     genealogia: Record<'mae' | 'pai' | 'avo_materna' | 'avo_materno' | 'avo_paterna' | 'avo_paterno', No> & {
+        pai_inseminacao: boolean;
+        pai_semen: string | null;
         filhos: (NonNullable<No> & { data_nascimento: string | null; status: string })[];
     };
     financeiro: {
@@ -254,8 +256,9 @@ export default function AnimalShow({
                             )}
                             <dl className="cartao grid grid-cols-2 gap-x-4 gap-y-3 p-5 text-sm sm:text-base">
                                 {[
-                                    ['Brinco da fazenda', a.brinco],
+                                    ['Número do brinco', a.brinco],
                                     ['Brinco CIDASC', a.brinco_cidasc],
+                                    ['Brinco da fazenda (tatuagem)', a.tatuagem],
                                     ['Lote', a.lote],
                                     ['Pasto', a.pasto],
                                     ['SISBOV', a.sisbov],
@@ -403,25 +406,40 @@ export default function AnimalShow({
                         <section className="mb-5">
                             <h3 className="mb-2 font-bold">Pendentes</h3>
                             <div className="grid gap-2 sm:grid-cols-2">
-                                {sanidade.pendencias.map((p) => (
-                                    <Link
-                                        key={p.id}
-                                        href={route('sanidade.create', { pendencia_id: p.id })}
-                                        className={cn(
-                                            'flex items-center justify-between rounded-xl p-4 font-semibold',
-                                            p.atrasada ? 'bg-terra-50 text-terra' : 'bg-capim-50 dark:bg-secondary',
-                                        )}
-                                    >
-                                        <span>
-                                            {p.titulo}
-                                            <span className="block text-sm font-normal">
-                                                {p.atrasada ? 'Atrasada desde ' : 'Prevista para '}
-                                                {data(p.data_prevista)}
+                                {sanidade.pendencias.map((p) => {
+                                    const classe = cn(
+                                        'flex items-center justify-between rounded-xl p-4 text-left font-semibold',
+                                        p.atrasada ? 'bg-terra-50 text-terra' : 'bg-capim-50 dark:bg-secondary',
+                                    );
+                                    const conteudo = (
+                                        <>
+                                            <span>
+                                                {p.titulo}
+                                                <span className="block text-sm font-normal">
+                                                    {p.atrasada ? 'Atrasada desde ' : 'Prevista para '}
+                                                    {data(p.data_prevista)}
+                                                </span>
                                             </span>
-                                        </span>
-                                        <span className="bg-broto rounded-lg px-3 py-2 text-sm text-white">Fazer</span>
-                                    </Link>
-                                ))}
+                                            <span className="bg-broto rounded-lg px-3 py-2 text-sm text-white">{p.manual ? 'Já fiz' : 'Fazer'}</span>
+                                        </>
+                                    );
+                                    return p.manual ? (
+                                        <button
+                                            key={p.id}
+                                            type="button"
+                                            className={classe}
+                                            onClick={() =>
+                                                router.post(route('sanidade.pendencias.concluir'), { ids: [p.id] }, { preserveScroll: true })
+                                            }
+                                        >
+                                            {conteudo}
+                                        </button>
+                                    ) : (
+                                        <Link key={p.id} href={route('sanidade.create', { pendencia_id: p.id })} className={classe}>
+                                            {conteudo}
+                                        </Link>
+                                    );
+                                })}
                             </div>
                         </section>
                     )}
@@ -500,7 +518,11 @@ export default function AnimalShow({
                             </div>
                             <div className="space-y-16">
                                 <NoArvore no={g.mae} papel="Mãe" />
-                                <NoArvore no={g.pai} papel="Pai" />
+                                <NoArvore
+                                    no={g.pai}
+                                    papel="Pai"
+                                    semNo={g.pai_inseminacao ? `Inseminação${g.pai_semen ? ` · ${g.pai_semen}` : ''}` : undefined}
+                                />
                             </div>
                             <div>
                                 <div className="bg-mata shadow-elevada rounded-2xl p-4 text-center text-white">
@@ -662,7 +684,7 @@ export default function AnimalShow({
     );
 }
 
-function NoArvore({ no, papel }: { no: No; papel: string }) {
+function NoArvore({ no, papel, semNo }: { no: No; papel: string; semNo?: string }) {
     return no ? (
         <Link
             href={route('animais.show', no.id)}
@@ -678,7 +700,7 @@ function NoArvore({ no, papel }: { no: No; papel: string }) {
     ) : (
         <div className="border-input text-muted-foreground rounded-2xl border-2 border-dashed p-3">
             <div className="text-xs font-bold uppercase">{papel}</div>
-            <div>Não informado</div>
+            <div className={cn(semNo && 'text-foreground font-bold')}>{semNo ?? 'Não informado'}</div>
         </div>
     );
 }
